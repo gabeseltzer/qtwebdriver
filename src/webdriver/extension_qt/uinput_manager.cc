@@ -110,10 +110,13 @@ int UInputManager::injectKeyEvent(QKeyEvent *event)
 {
     struct input_event ev;
     int res = -1;
+    struct timeval time;
+    gettimeofday(&time, NULL);
 
     memset(&ev, 0, sizeof(ev));
 
-    gettimeofday(&(ev.time), NULL);
+    ev.input_event_sec = time.tv_sec;
+    ev.input_event_usec = time.tv_usec;
 
     if (QKeyEvent::KeyPress == event->type())
     {
@@ -145,8 +148,8 @@ int UInputManager::injectKeyEvent(QKeyEvent *event)
 
     res = write(_deviceDescriptor, &ev, sizeof(ev));
     _logger->Log(kInfoLogLevel, std::string("#### Write event time: ") +
-                 QString::number(ev.time.tv_sec).toStdString() + std::string(".") +
-                 QString::number(ev.time.tv_usec).toStdString() + std::string(", res: ") +
+                 QString::number(ev.input_event_sec).toStdString() + std::string(".") +
+                 QString::number(ev.input_event_usec).toStdString() + std::string(", res: ") +
                  QString::number(res).toStdString() + std::string(", errno: ") +
                  QString::number(errno).toStdString() );
 
@@ -204,13 +207,16 @@ bool UInputManager::isReady()
 int UInputManager::injectSynEvent()
 {
     struct input_event ev;
+    struct timeval time;
+    gettimeofday(&time, NULL);
 
     memset(&ev, 0, sizeof(ev));
 
     ev.type = EV_SYN;
     ev.code = SYN_REPORT;
     ev.value = 0;
-    gettimeofday(&(ev.time), NULL);
+    ev.input_event_sec = time.tv_sec;
+    ev.input_event_usec = time.tv_usec;
 
     int res = write(_deviceDescriptor, &ev, sizeof(ev));
 
