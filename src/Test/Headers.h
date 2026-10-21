@@ -191,6 +191,8 @@ int wd_setup(int argc, char *argv[])
     routeTableWithShutdownCommand->Add<webdriver::ShutdownCommand>(shutdownCommandRoute);
     routeTableWithShutdownCommand->Add<webdriver::ShutdownCommand>(webdriver::CommandRoutes::kShutdown);
     wd_server->SetRouteTable(routeTableWithShutdownCommand);
+    // Server keeps its own copy.
+    delete routeTableWithShutdownCommand;
 
     /* check for VNC input support */
     if (cmd_line.HasSwitch(webdriver::Switches::kVNCLogin))

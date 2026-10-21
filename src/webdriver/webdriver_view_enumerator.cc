@@ -44,7 +44,7 @@ void ViewEnumerator::EnumerateViews(Session* session, std::vector<ViewId>* views
 
 void ViewEnumerator::AddViewEnumeratorImpl(AbstractViewEnumeratorImpl* enumeratorImpl) {
 	if (NULL != enumeratorImpl) {
-		enumerators_.push_back(enumeratorImpl);
+		enumerators_.push_back(ViewEnumeratorImplPtr(enumeratorImpl));
 	}
 }
 
