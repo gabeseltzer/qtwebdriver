@@ -544,9 +544,27 @@ ElementId Session::GetElementIdForHandle(const ViewId& viewId, const ElementHand
 }
 
 bool Session::AddElement(const ViewId& viewId, ElementHandle* handle, ElementId* elementId) {
-    ElementId targetElement(GenerateRandomID());
+    // Owns the new handle so it is released when an existing ID is reused.
+    ElementHandlePtr new_handle(handle);
     ElementsMap& elements = elements_[viewId.id()];
-    elements[targetElement.id()] = ElementHandlePtr(handle);
+
+    // Stale handles are kept so clients still get "stale element" errors, until the map grows large.
+    const size_t kMaxElementsBeforePrune = 10;
+    const bool prune = elements.size() >= kMaxElementsBeforePrune;
+
+    for (ElementsMap::iterator it = elements.begin(); it != elements.end();) {
+        if (it->second->equals(handle)) {
+            *elementId = ElementId(it->first);
+            return true;
+        }
+        if (prune && !it->second->is_valid())
+            elements.erase(it++);
+        else
+            ++it;
+    }
+
+    ElementId targetElement(GenerateRandomID());
+    elements[targetElement.id()] = new_handle;
     *elementId = targetElement;
     return true;
 }
