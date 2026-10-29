@@ -100,7 +100,7 @@ bool Session::InitActualCapabilities() {
     }
     capabilities_.caps->Set(Capabilities::kHybrid, hybrid);
 
-    bool reuse_ui;
+    bool reuse_ui = false;
     if (required_caps_.get()) {
         if (!required_caps_->GetBoolean(Capabilities::kReuseUI, &reuse_ui))
             desired_caps_->GetBoolean(Capabilities::kReuseUI, &reuse_ui);

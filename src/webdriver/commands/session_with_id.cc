@@ -37,6 +37,14 @@ void SessionWithID::ExecuteGet(Response* const response) {
 }
 
 void SessionWithID::ExecuteDelete(Response* const response) {
+    bool reuse_ui = false;
+    session_->capabilities().caps->GetBoolean(Capabilities::kReuseUI, &reuse_ui);
+    if (reuse_ui) {
+        // Leave the application UI open; only release the session's resources.
+        session_->Terminate();
+        return;
+    }
+
     // close all views
     std::vector<ViewId> views;
 
