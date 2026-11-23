@@ -13,7 +13,38 @@ If you hadn't used Selenium for automated testing, you may also find this links 
 * http://docs.seleniumhq.org/  
 
 # Build and run
+QtWebDriver can be built with CMake or with the legacy gyp build (`build.sh`, kept for compatibility).
+
+## CMake
+Requires CMake >= 3.16, Python 3 and Qt 4.8, 5 or 6.
+```bash
+cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/gcc_64   # e.g. /opt/Qt/6.8.8/gcc_64
+cmake --build out/cmake -j
+cmake --install out/cmake --prefix out/dist                          # optional
+```
+Libraries are written to `out/cmake/libs`, executables (`WebDriver_noWebkit`, ...) to `out/cmake/bin`.
+Target and library names are the same as in the gyp build (see the header of [CMakeLists.txt](CMakeLists.txt)).
+
+Options (the CMake equivalents of the `wd.gypi` variables):
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `WD_QT_VERSION` | autodetect | Qt major version: `4`, `5` or `6` (autodetect tries 6, 5, then 4) |
+| `WD_CONFIG_QWIDGET_BASE` | `ON` | QWidget extension (also built whenever the Quick/WebKit extensions or tests are enabled) |
+| `WD_CONFIG_WEBKIT` | `OFF` | QtWebKit extension and `WebDriver` executable (Qt 4 / Qt 5 < 5.6 only) |
+| `WD_CONFIG_QUICK` | `ON` | QML/Quick extension |
+| `WD_CONFIG_PLAYER` | `OFF` | Video player support (`WD_ENABLE_PLAYER`) |
+| `WD_CONFIG_ONE_KEYRELEASE` | `OFF` | `WD_ENABLE_ONE_KEYRELEASE` |
+| `WD_BUILD_MONGOOSE` | `ON` | Compile mongoose into `WebDriver_core` instead of into each executable |
+| `WD_BUILD_SHARED_LIBS` | `ON` on Linux | Also build shared variants of the libraries and `WebDriver_noWebkit_sharedLibs` |
+| `WD_BUILD_TESTS` | `ON` | Build the test executables (`src/Test`) |
+
+Use `CMAKE_BUILD_TYPE` (`Release` by default, `Debug`, `RelWithDebInfo`) instead of the gyp `mode` variable.
+
+## gyp (legacy)
 * The build instructions are detailed in the wiki: https://github.com/cisco-open-source/qtwebdriver/wiki/Build-And-Run
+
+## Releases
 * Release notes and pre-built binaries are in the Releases section: https://github.com/cisco-open-source/qtwebdriver/releases
 
 # Other links

@@ -31,6 +31,17 @@ Then edit `wd_config.gypi` to match your Qt 6 installation paths:
 
 ## Building with Qt 6
 
+### Using CMake
+
+```bash
+cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=/opt/Qt/6.8.8/gcc_64
+cmake --build out/cmake -j
+```
+
+See the [Readme](Readme.md#cmake) for the available options.
+
+### Using gyp (legacy)
+
 1. Install Qt 6 on your system
 2. Copy and configure the Qt 6 configuration file:
    ```bash
