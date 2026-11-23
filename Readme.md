@@ -36,10 +36,35 @@ Options (the CMake equivalents of the `wd.gypi` variables):
 | `WD_CONFIG_PLAYER` | `OFF` | Video player support (`WD_ENABLE_PLAYER`) |
 | `WD_CONFIG_ONE_KEYRELEASE` | `OFF` | `WD_ENABLE_ONE_KEYRELEASE` |
 | `WD_BUILD_MONGOOSE` | `ON` | Compile mongoose into `WebDriver_core` instead of into each executable |
-| `WD_BUILD_SHARED_LIBS` | `ON` on Linux | Also build shared variants of the libraries and `WebDriver_noWebkit_sharedLibs` |
-| `WD_BUILD_TESTS` | `ON` | Build the test executables (`src/Test`) |
+| `WD_BUILD_SHARED_LIBS` | `ON` on Linux (standalone) | Also build shared variants of the libraries and `WebDriver_noWebkit_sharedLibs` |
+| `WD_BUILD_TESTS` | `ON` (standalone) | Build the test executables (`src/Test`) |
+| `WD_INSTALL` | `ON` (standalone) | Generate the install rules and the `QtWebDriver` package config files |
+
+"Standalone" means QtWebDriver is the top-level project; when it is used as a sub-project the three options above default to `OFF`.
 
 Use `CMAKE_BUILD_TYPE` (`Release` by default, `Debug`, `RelWithDebInfo`) instead of the gyp `mode` variable.
+
+### Using QtWebDriver from another CMake project
+QtWebDriver can be used as a sub-project of a superbuild, or from an installed package. Both provide the same
+`QtWebDriver::` targets:
+
+```cmake
+# Option 1: as a sub-project (add_subdirectory or FetchContent)
+add_subdirectory(qtwebdriver)
+
+# Option 2: installed package (cmake --install ... --prefix <prefix>, then -DCMAKE_PREFIX_PATH=<prefix>)
+find_package(QtWebDriver 1 REQUIRED COMPONENTS Core Widgets Quick)
+
+target_link_libraries(my_app PRIVATE QtWebDriver::QtWebDriver)   # or QtWebDriver::QtWebDriver_shared
+```
+
+* `QtWebDriver::QtWebDriver` links the core and every extension enabled at build time
+  (`QtWebDriver::QtWebDriver_shared` does the same with the shared libraries, if they were built).
+* The individual libraries are available as `QtWebDriver::chromium_base`, `QtWebDriver::WebDriver_core`,
+  `QtWebDriver::WebDriver_extension_qt_base`, `..._quick`, `..._web` (and `*_shared`).
+* Components for `find_package`: `Core`, `Widgets` (QWidget extension), `Quick`, `WebKit`. The package also finds
+  the Qt installation it was built against, so make sure that Qt is discoverable (e.g. via `CMAKE_PREFIX_PATH`).
+* Headers are installed in `<prefix>/include/qtwebdriver`; the required compile definitions are part of the targets.
 
 ## gyp (legacy)
 * The build instructions are detailed in the wiki: https://github.com/cisco-open-source/qtwebdriver/wiki/Build-And-Run

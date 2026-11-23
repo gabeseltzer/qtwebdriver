@@ -177,29 +177,26 @@ else() # Linux and other Unix
   )
 endif()
 
-wd_add_library(chromium_base SOURCES ${CHROMIUM_BASE_SOURCES})
-
-target_include_directories(chromium_base_objects PUBLIC
-  ${CMAKE_CURRENT_SOURCE_DIR}/inc
-  ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
 find_package(Threads REQUIRED)
-target_link_libraries(chromium_base_objects PUBLIC Threads::Threads)
+set(_chromium_base_libs Threads::Threads)
 
 if(WIN32)
-  target_compile_definitions(chromium_base_objects PRIVATE _CRT_RAND_S)
-  target_link_libraries(chromium_base_objects PUBLIC
-    user32 ws2_32 shell32 advapi32 psapi kernel32 userenv)
+  list(APPEND _chromium_base_libs user32 ws2_32 shell32 advapi32 psapi kernel32 userenv)
 elseif(APPLE)
-  target_link_libraries(chromium_base_objects PUBLIC
+  list(APPEND _chromium_base_libs
     "-framework Foundation" "-framework CoreFoundation" "-framework Security")
   if(IOS)
-    target_link_libraries(chromium_base_objects PUBLIC "-framework UIKit")
+    list(APPEND _chromium_base_libs "-framework UIKit")
   else()
-    target_link_libraries(chromium_base_objects PUBLIC "-framework ApplicationServices")
+    list(APPEND _chromium_base_libs "-framework ApplicationServices")
   endif()
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
-  target_link_libraries(chromium_base_objects PUBLIC log)
+  list(APPEND _chromium_base_libs log)
 else()
-  target_link_libraries(chromium_base_objects PUBLIC rt ${CMAKE_DL_LIBS})
+  list(APPEND _chromium_base_libs rt ${CMAKE_DL_LIBS})
+endif()
+
+wd_add_library(chromium_base SOURCES ${CHROMIUM_BASE_SOURCES} LIBS ${_chromium_base_libs})
+if(WIN32)
+  target_compile_definitions(chromium_base_objects PRIVATE _CRT_RAND_S)
 endif()

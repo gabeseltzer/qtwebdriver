@@ -111,18 +111,18 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Android")
   target_link_libraries(test_android_WD_Widgets PRIVATE
     test_widgets WebDriver_extension_qt_base WebDriver_core chromium_base)
 
-  list(APPEND WD_INSTALL_TARGETS test_android_WD_QML test_android_WD_Widgets)
+  list(APPEND WD_INSTALL_EXECUTABLES test_android_WD_QML test_android_WD_Widgets)
 elseif(IOS)
   add_executable(test_ios_WD MACOSX_BUNDLE ${_test_main})
   set_target_properties(test_ios_WD PROPERTIES OUTPUT_NAME WebDriver_ios)
   _wd_test_link(test_ios_WD "")
-  list(APPEND WD_INSTALL_TARGETS test_ios_WD)
+  list(APPEND WD_INSTALL_EXECUTABLES test_ios_WD)
 else()
   # WebDriver_noWebkit
   add_executable(test_WD_hybrid_noWebkit ${_test_main})
   set_target_properties(test_WD_hybrid_noWebkit PROPERTIES OUTPUT_NAME WebDriver_noWebkit)
   _wd_test_link(test_WD_hybrid_noWebkit "")
-  list(APPEND WD_INSTALL_TARGETS test_WD_hybrid_noWebkit)
+  list(APPEND WD_INSTALL_EXECUTABLES test_WD_hybrid_noWebkit)
 
   # WebDriver_noWebkit_sharedLibs
   if(WD_BUILD_SHARED_LIBS)
@@ -130,7 +130,7 @@ else()
     set_target_properties(test_WD_hybrid_noWebkit_with_shared_libs PROPERTIES
       OUTPUT_NAME WebDriver_noWebkit_sharedLibs)
     _wd_test_link(test_WD_hybrid_noWebkit_with_shared_libs "_shared")
-    list(APPEND WD_INSTALL_TARGETS test_WD_hybrid_noWebkit_with_shared_libs)
+    list(APPEND WD_INSTALL_EXECUTABLES test_WD_hybrid_noWebkit_with_shared_libs)
   endif()
 
   # WebDriver (with WebKit)
@@ -159,6 +159,6 @@ else()
     endif()
     target_link_libraries(test_WD_hybrid PRIVATE WebDriver_extension_qt_web)
     _wd_test_link(test_WD_hybrid "")
-    list(APPEND WD_INSTALL_TARGETS test_WD_hybrid)
+    list(APPEND WD_INSTALL_EXECUTABLES test_WD_hybrid)
   endif()
 endif()

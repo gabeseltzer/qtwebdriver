@@ -12,10 +12,6 @@ if(WD_CONFIG_QWIDGET_BASE OR WD_CONFIG_QUICK OR WD_CONFIG_WEBKIT OR WD_BUILD_TES
   set(WD_BUILD_EXT_QT_BASE ON)
 endif()
 
-set(_wd_ext_include_dirs
-  PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/inc
-  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
 # ---------------------------------------------------------------------------
 # mimetypes-qt4 (QMimeDatabase backport, only needed with Qt 4)
 # ---------------------------------------------------------------------------
@@ -40,13 +36,13 @@ if(WD_BUILD_EXT_QT_BASE AND WD_QT_VERSION EQUAL 4)
   endif()
   wd_qt_add_resources(_mt_rcc ${_mt_dir}/mimetypes/mimetypes.qrc)
 
-  wd_add_library(mimetypes-qt4 SOURCES ${MIMETYPES_QT4_SOURCES} ${_mt_rcc})
-  target_include_directories(mimetypes-qt4_objects PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/${_mt_dir}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/${_mt_dir}/mimetypes
-    ${CMAKE_CURRENT_SOURCE_DIR}/${_mt_dir}/io)
   wd_qt_targets(_qt_libs Core)
-  target_link_libraries(mimetypes-qt4_objects PUBLIC ${_qt_libs})
+  wd_add_library(mimetypes-qt4 SOURCES ${MIMETYPES_QT4_SOURCES} ${_mt_rcc}
+    LIBS ${_qt_libs}
+    PRIVATE_INCLUDES
+      ${CMAKE_CURRENT_SOURCE_DIR}/${_mt_dir}/include
+      ${CMAKE_CURRENT_SOURCE_DIR}/${_mt_dir}/mimetypes
+      ${CMAKE_CURRENT_SOURCE_DIR}/${_mt_dir}/io)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -63,7 +59,12 @@ if(WD_BUILD_EXT_QT_BASE)
     list(APPEND _deps mimetypes-qt4)
   endif()
 
-  wd_add_library(WebDriver_extension_qt_base DEPENDS ${_deps} SOURCES
+  wd_qt_targets(_qt_libs Core Gui Widgets Network Concurrent)
+  if(WD_QT_VERSION EQUAL 4)
+    wd_qt_targets(_qt_xml Xml)
+    list(APPEND _qt_libs ${_qt_xml})
+  endif()
+  wd_add_library(WebDriver_extension_qt_base DEPENDS ${_deps} LIBS ${_qt_libs} SOURCES
     src/webdriver/extension_qt/q_content_type_resolver.cc
     src/webdriver/extension_qt/q_view_runner.cc
     src/webdriver/extension_qt/q_proxy_parser.cc
@@ -89,13 +90,6 @@ if(WD_BUILD_EXT_QT_BASE)
     src/webdriver/extension_qt/uinput_event_dispatcher.cc
     ${_moc}
   )
-  target_include_directories(WebDriver_extension_qt_base_objects ${_wd_ext_include_dirs})
-  wd_qt_targets(_qt_libs Core Gui Widgets Network Concurrent)
-  if(WD_QT_VERSION EQUAL 4)
-    wd_qt_targets(_qt_xml Xml)
-    list(APPEND _qt_libs ${_qt_xml})
-  endif()
-  target_link_libraries(WebDriver_extension_qt_base_objects PUBLIC ${_qt_libs})
 endif()
 
 # ---------------------------------------------------------------------------
@@ -108,7 +102,8 @@ if(WD_CONFIG_WEBKIT)
     src/webdriver/extension_qt/qwebkit_proxy.h
     inc/extension_qt/qnetwork_access_manager_tracer.h
   )
-  wd_add_library(WebDriver_extension_qt_web DEPENDS WebDriver_extension_qt_base SOURCES
+  wd_qt_targets(_qt_libs Core Gui Widgets Network WebKit WebKitWidgets)
+  wd_add_library(WebDriver_extension_qt_web DEPENDS WebDriver_extension_qt_base LIBS ${_qt_libs} SOURCES
     src/webdriver/extension_qt/web_view_creator.cc
     src/webdriver/extension_qt/web_view_executor.cc
     src/webdriver/extension_qt/web_view_enumerator.cc
@@ -123,9 +118,6 @@ if(WD_CONFIG_WEBKIT)
     src/third_party/webdriver/atoms.cc
     ${_moc}
   )
-  target_include_directories(WebDriver_extension_qt_web_objects ${_wd_ext_include_dirs})
-  wd_qt_targets(_qt_libs Core Gui Widgets Network WebKit WebKitWidgets)
-  target_link_libraries(WebDriver_extension_qt_web_objects PUBLIC ${_qt_libs})
 endif()
 
 # ---------------------------------------------------------------------------
@@ -150,14 +142,12 @@ if(WD_CONFIG_QUICK)
     )
     wd_qt_targets(_qt_libs Core Gui Network Xml Declarative)
   endif()
-  wd_add_library(WebDriver_extension_qt_quick DEPENDS WebDriver_extension_qt_base SOURCES
+  wd_add_library(WebDriver_extension_qt_quick DEPENDS WebDriver_extension_qt_base LIBS ${_qt_libs} SOURCES
     ${_quick_sources}
     src/webdriver/extension_qt/qml_view_util.cc
     src/webdriver/extension_qt/qml_objname_util.cc
     ${_moc}
   )
-  target_include_directories(WebDriver_extension_qt_quick_objects ${_wd_ext_include_dirs})
-  target_link_libraries(WebDriver_extension_qt_quick_objects PUBLIC ${_qt_libs})
 endif()
 
 # ---------------------------------------------------------------------------
@@ -181,7 +171,6 @@ if(WD_CONFIG_QUICK AND WD_CONFIG_WEBKIT)
   endif()
   wd_add_library(WebDriver_extension_qt_quick_web
     DEPENDS WebDriver_extension_qt_quick WebDriver_extension_qt_web
+    LIBS ${_qt_libs}
     SOURCES ${_quick_web_sources})
-  target_include_directories(WebDriver_extension_qt_quick_web_objects ${_wd_ext_include_dirs})
-  target_link_libraries(WebDriver_extension_qt_quick_web_objects PUBLIC ${_qt_libs})
 endif()

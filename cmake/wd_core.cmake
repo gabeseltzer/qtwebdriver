@@ -68,12 +68,8 @@ if(WD_BUILD_MONGOOSE)
   list(APPEND WD_CORE_SOURCES ${WD_MONGOOSE_SOURCE})
 endif()
 
-wd_add_library(WebDriver_core SOURCES ${WD_CORE_SOURCES} DEPENDS chromium_base)
+wd_add_library(WebDriver_core
+  SOURCES ${WD_CORE_SOURCES}
+  DEPENDS chromium_base
+  PRIVATE_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/src/third_party/mongoose)
 add_dependencies(WebDriver_core_objects wd_version)
-
-target_include_directories(WebDriver_core_objects
-  PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/inc
-  PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/third_party/mongoose)
