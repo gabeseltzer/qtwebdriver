@@ -22,4 +22,6 @@ if (os.path.exists(output_file)):
         need_update = False
 
 if need_update:
-    p = sp.Popen([action_process, input_file , "-o", output_file], stdin=sp.PIPE, stdout=sp.PIPE)
+    # Wait for the tool to finish, otherwise parallel builds (make -j) may use
+    # the output before it is complete. Propagate the tool's exit status.
+    sys.exit(sp.call([action_process, input_file, "-o", output_file], stdin=sp.DEVNULL))
