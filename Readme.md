@@ -66,6 +66,20 @@ target_link_libraries(my_app PRIVATE QtWebDriver::QtWebDriver)   # or QtWebDrive
   the Qt installation it was built against, so make sure that Qt is discoverable (e.g. via `CMAKE_PREFIX_PATH`).
 * Headers are installed in `<prefix>/include/qtwebdriver`; the required compile definitions are part of the targets.
 
+Registering the Qt view extensions in your `main()` takes a few calls (see `src/Test/main.cc` for a complete example):
+
+```cpp
+#include "extension_qt/quick2_extension.h"   // WebDriver_extension_qt_quick (Qt 5/6)
+#include "extension_qt/q_extension_setup.h"  // WebDriver_extension_qt_base (QWidget)
+
+QApplication app(argc, argv);
+webdriver::RegisterQuick2Extension();   // optional
+// The widget extension is registered last: other views (e.g. QWebView) are QWidgets as well.
+webdriver::QWidgetViewCreator* widgets = webdriver::RegisterWidgetExtension();
+widgets->RegisterViewClass<MyWidget>("MyWidget");   // classes creatable by WebDriver
+// then configure and start the server, see tests/Headers_Qt6_Minimal.h
+```
+
 ## gyp (legacy)
 * The build instructions are detailed in the wiki: https://github.com/cisco-open-source/qtwebdriver/wiki/Build-And-Run
 

@@ -80,6 +80,7 @@ if(WD_BUILD_EXT_QT_BASE)
     src/webdriver/extension_qt/widget_view_enumerator.cc
     src/webdriver/extension_qt/widget_view_visualizer.cc
     src/webdriver/extension_qt/shutdown_command.cc
+    src/webdriver/extension_qt/q_extension_setup.cc
     src/webdriver/extension_qt/q_event_filter.cc
     src/vnc/vncclient.cc
     src/webdriver/extension_qt/uinput_manager.cc
@@ -132,6 +133,7 @@ if(WD_CONFIG_QUICK)
       src/webdriver/extension_qt/quick2_view_creator.cc
       src/webdriver/extension_qt/quick2_view_enumerator.cc
       src/webdriver/extension_qt/quick2_view_executor.cc
+      src/webdriver/extension_qt/quick2_extension.cc
     )
     wd_qt_targets(_qt_libs Core Gui Widgets Network Qml Quick)
   else()
