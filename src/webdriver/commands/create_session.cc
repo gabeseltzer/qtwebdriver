@@ -24,6 +24,25 @@ namespace webdriver {
 
 typedef scoped_ptr<ViewCmdExecutor> ExecutorPtr;  
 
+namespace {
+
+// W3C clients (Selenium 4) drop capabilities that are neither standard nor vendor prefixed,
+// so they are sent as "qtwd:<name>" (e.g. "qtwd:reuseUI") and the prefix is removed here.
+const char kVendorPrefix[] = "qtwd:";
+
+void AddW3CCapabilities(const DictionaryValue* source, DictionaryValue* target) {
+    const size_t prefix_length = sizeof(kVendorPrefix) - 1;
+    for (DictionaryValue::Iterator it(*source); it.HasNext(); it.Advance()) {
+        std::string key = it.key();
+        if (key.compare(0, prefix_length, kVendorPrefix) == 0) {
+            key.erase(0, prefix_length);
+        }
+        target->SetWithoutPathExpansion(key, it.value().DeepCopy());
+    }
+}
+
+}  // namespace
+
 CreateSession::CreateSession(const std::vector<std::string>& path_segments,
                              const DictionaryValue* const parameters)
     : Command(path_segments, parameters) {}
@@ -40,14 +59,30 @@ void CreateSession::ExecutePost(Response* const response) {
     // Selenium 3 sends both, with a mostly empty W3C part ({"firstMatch":[{}]}), so desiredCapabilities
     // must take precedence, otherwise reuseUI/browserStartWindow are lost.
     const DictionaryValue* capabilities_dict = NULL;
+    scoped_ptr<DictionaryValue> w3c_caps;
     if (GetDictionaryParameter("desiredCapabilities", &desired_caps_dict)) {
         // JSONWire format
     } else if (GetDictionaryParameter("capabilities", &capabilities_dict)) {
-        // W3C format: capabilities.alwaysMatch or capabilities.firstMatch
-        if (!capabilities_dict->GetDictionary("alwaysMatch", &desired_caps_dict)) {
-            // If no alwaysMatch, try to use capabilities directly
-            desired_caps_dict = capabilities_dict;
+        // W3C format: merge capabilities.alwaysMatch with the first entry of capabilities.firstMatch
+        w3c_caps.reset(new DictionaryValue());
+        const DictionaryValue* always_match = NULL;
+        const ListValue* first_match_list = NULL;
+        const DictionaryValue* first_match = NULL;
+        bool found = false;
+        if (capabilities_dict->GetDictionary("alwaysMatch", &always_match)) {
+            AddW3CCapabilities(always_match, w3c_caps.get());
+            found = true;
         }
+        if (capabilities_dict->GetList("firstMatch", &first_match_list) &&
+            first_match_list->GetDictionary(0, &first_match)) {
+            AddW3CCapabilities(first_match, w3c_caps.get());
+            found = true;
+        }
+        if (!found) {
+            // Neither alwaysMatch nor firstMatch, try to use capabilities directly
+            AddW3CCapabilities(capabilities_dict, w3c_caps.get());
+        }
+        desired_caps_dict = w3c_caps.get();
     } else {
         // Neither W3C nor JSONWire format found
         response->SetError(new Error(
