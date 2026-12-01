@@ -253,6 +253,30 @@ void Quick2ViewCmdExecutor::MouseDoubleClick(Error** error) {
 
     Qt::KeyboardModifiers sticky_modifiers(session_->get_sticky_modifiers());
 
+    // Qt Quick only delivers MouseButtonDblClick to an item that already holds
+    // the grab, so a press has to precede it. Sequence: press, release, press,
+    // double-click, release.
+    QMouseEvent *pressEvent1 = new QMouseEvent(QEvent::MouseButtonPress,
+                            scenePoint,
+                            screenPos,
+                            Qt::LeftButton,
+                            Qt::LeftButton,
+                            sticky_modifiers);
+
+    QMouseEvent *releaseEvent1 = new QMouseEvent(QEvent::MouseButtonRelease,
+                            scenePoint,
+                            screenPos,
+                            Qt::LeftButton,
+                            Qt::NoButton,
+                            sticky_modifiers);
+
+    QMouseEvent *pressEvent2 = new QMouseEvent(QEvent::MouseButtonPress,
+                            scenePoint,
+                            screenPos,
+                            Qt::LeftButton,
+                            Qt::LeftButton,
+                            sticky_modifiers);
+
     QMouseEvent *dbClckEvent = new QMouseEvent(QEvent::MouseButtonDblClick,
                             scenePoint,
                             screenPos,
@@ -260,15 +284,18 @@ void Quick2ViewCmdExecutor::MouseDoubleClick(Error** error) {
                             Qt::LeftButton,
                             sticky_modifiers);
 
-    QMouseEvent *releaseEvent = new QMouseEvent(QEvent::MouseButtonRelease,
+    QMouseEvent *releaseEvent2 = new QMouseEvent(QEvent::MouseButtonRelease,
                             scenePoint,
                             screenPos,
                             Qt::LeftButton,
                             Qt::NoButton,
                             sticky_modifiers);
 
+    QGuiApplication::postEvent(view, pressEvent1);
+    QGuiApplication::postEvent(view, releaseEvent1);
+    QGuiApplication::postEvent(view, pressEvent2);
     QGuiApplication::postEvent(view, dbClckEvent);
-    QGuiApplication::postEvent(view, releaseEvent);
+    QGuiApplication::postEvent(view, releaseEvent2);
 }
 
 void Quick2ViewCmdExecutor::MouseButtonUp(Error** error) {
