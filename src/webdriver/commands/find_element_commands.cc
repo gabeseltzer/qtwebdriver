@@ -14,6 +14,23 @@
 
 namespace webdriver {
 
+namespace {
+
+bool IsSimpleIdentifier(const std::string& s) {
+    if (s.empty())
+        return false;
+    for (size_t i = 0; i < s.size(); ++i) {
+        const char c = s[i];
+        const bool valid = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                           (c >= '0' && c <= '9') || c == '_' || c == '-';
+        if (!valid)
+            return false;
+    }
+    return true;
+}
+
+}  // namespace
+
 FindElementCommand::FindElementCommand(
     const std::vector<std::string>& path_segments,
     const DictionaryValue* const parameters,
@@ -40,7 +57,16 @@ void FindElementCommand::ExecutePost(Response* const response) {
     if (locator == "class name") {
         locator = LocatorType::kClassName;
     } else if (locator == "css selector") {
-        locator = LocatorType::kCss;
+        // W3C clients (Selenium 4) translate By.Id to "#id" and By.ClassName to ".class".
+        if (query.size() > 1 && query[0] == '#' && IsSimpleIdentifier(query.substr(1))) {
+            locator = LocatorType::kId;
+            query = query.substr(1);
+        } else if (query.size() > 1 && query[0] == '.' && IsSimpleIdentifier(query.substr(1))) {
+            locator = LocatorType::kClassName;
+            query = query.substr(1);
+        } else {
+            locator = LocatorType::kCss;
+        }
     } else if (locator == "link text") {
         locator = LocatorType::kLinkText;
     } else if (locator == "partial link text") {

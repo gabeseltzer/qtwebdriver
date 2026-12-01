@@ -13,6 +13,9 @@ namespace {
 // remote clients.
 const char kWebElementKey[] = "ELEMENT";
 
+// Element reference identifier defined by the W3C WebDriver specification.
+const char kW3CWebElementKey[] = "element-6066-11e4-a52e-4f735466cecf";
+
 }  // namespace
 
 namespace webdriver {
@@ -33,8 +36,9 @@ ElementId::ElementId(const std::string& id) : id_(id), is_valid_(true) {}
 ElementId::ElementId(const Value* value) {
     is_valid_ = false;
     if (value->IsType(Value::TYPE_DICTIONARY)) {
-        is_valid_ = static_cast<const DictionaryValue*>(value)->
-            GetString(kWebElementKey, &id_);
+        const DictionaryValue* dict = static_cast<const DictionaryValue*>(value);
+        is_valid_ = dict->GetString(kWebElementKey, &id_) ||
+                    dict->GetString(kW3CWebElementKey, &id_);
     }
 }
 
@@ -45,7 +49,9 @@ Value* ElementId::ToValue() const {
     if (id_.empty())
         return Value::CreateNullValue();
     DictionaryValue* element = new DictionaryValue();
+    // Both keys are returned, so JSONWire (Selenium 3) and W3C (Selenium 4) clients can read the reference.
     element->SetString(kWebElementKey, id_);
+    element->SetString(kW3CWebElementKey, id_);
     return element;
 }
 

@@ -460,6 +460,54 @@ void ElementSizeCommand::ExecuteGet(Response* const response) {
     response->SetValue(dict);
 }
 
+///////////////////// ElementRectCommand ////////////////////
+
+ElementRectCommand::ElementRectCommand(
+    const std::vector<std::string>& path_segments,
+    const DictionaryValue* parameters)
+    : ElementCommand(path_segments, parameters) {}
+
+ElementRectCommand::~ElementRectCommand() {}
+
+bool ElementRectCommand::DoesGet() const {
+    return true;
+}
+
+void ElementRectCommand::ExecuteGet(Response* const response) {
+    Point location;
+    Size size;
+
+    Error* error = NULL;
+    session_->RunSessionTask(base::Bind(
+            &ViewCmdExecutor::GetElementLocation,
+            base::Unretained(executor_.get()),
+            element,
+            &location,
+            &error));
+    if (error) {
+        response->SetError(error);
+        return;
+    }
+
+    session_->RunSessionTask(base::Bind(
+            &ViewCmdExecutor::GetElementSize,
+            base::Unretained(executor_.get()),
+            element,
+            &size,
+            &error));
+    if (error) {
+        response->SetError(error);
+        return;
+    }
+
+    DictionaryValue* dict = new DictionaryValue();
+    dict->SetInteger("x", location.x());
+    dict->SetInteger("y", location.y());
+    dict->SetInteger("width", size.width());
+    dict->SetInteger("height", size.height());
+    response->SetValue(dict);
+}
+
 ///////////////////// ElementSubmitCommand ////////////////////
 
 ElementSubmitCommand::ElementSubmitCommand(

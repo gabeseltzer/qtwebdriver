@@ -272,6 +272,7 @@ DefaultRouteTable::DefaultRouteTable()
     Add<ElementLocationCommand>         (CommandRoutes::kGetElementLocation);
     Add<ElementLocationInViewCommand>   (CommandRoutes::kGetElementLocationInView);
     Add<ElementSizeCommand>             (CommandRoutes::kGetElementSize);
+    Add<ElementRectCommand>             (CommandRoutes::kGetElementRect);
     Add<ElementAttributeCommand>        (CommandRoutes::kGetElementAttribute);
     Add<ElementCssCommand>              (CommandRoutes::kGetElementCssProp);
     Add<ElementEqualsCommand>           (CommandRoutes::kElementEquals);
