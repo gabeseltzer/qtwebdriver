@@ -1312,11 +1312,8 @@ void Quick2ViewCmdExecutor::TouchClick(const ElementId& element, Error **error)
 
     point = pItem->mapToScene(point);
 
-    QTouchEvent *touchBeginEvent = createSimpleTouchEvent(QEvent::TouchBegin, Qt::TouchPointPressed, point);
-    QTouchEvent *touchEndEvent = createSimpleTouchEvent(QEvent::TouchEnd, Qt::TouchPointReleased, point);
-
-    QGuiApplication::postEvent(view, touchBeginEvent);
-    QGuiApplication::postEvent(view, touchEndEvent);
+    postTouchEvent(view, QEvent::TouchBegin, Qt::TouchPointPressed, point);
+    postTouchEvent(view, QEvent::TouchEnd, Qt::TouchPointReleased, point);
 
     QGuiApplication::processEvents();
 }
@@ -1346,16 +1343,10 @@ void Quick2ViewCmdExecutor::TouchDoubleClick(const ElementId& element, Error **e
 
     point = pItem->mapToScene(point);
 
-    QTouchEvent *touchBeginEvent = createSimpleTouchEvent(QEvent::TouchBegin, Qt::TouchPointPressed, point);
-    QTouchEvent *touchEndEvent = createSimpleTouchEvent(QEvent::TouchEnd, Qt::TouchPointReleased, point);
-    QTouchEvent *touchBeginEvent2 = createSimpleTouchEvent(QEvent::TouchBegin, Qt::TouchPointPressed, point);
-    QTouchEvent *touchEndEvent2 = createSimpleTouchEvent(QEvent::TouchEnd, Qt::TouchPointReleased, point);
-
-    QGuiApplication::postEvent(view, touchBeginEvent);
-    QGuiApplication::postEvent(view, touchEndEvent);
-    QGuiApplication::postEvent(view, touchBeginEvent2);
-    QGuiApplication::postEvent(view, touchEndEvent2);
-
+    postTouchEvent(view, QEvent::TouchBegin, Qt::TouchPointPressed, point);
+    postTouchEvent(view, QEvent::TouchEnd, Qt::TouchPointReleased, point);
+    postTouchEvent(view, QEvent::TouchBegin, Qt::TouchPointPressed, point);
+    postTouchEvent(view, QEvent::TouchEnd, Qt::TouchPointReleased, point);
 
     QGuiApplication::processEvents();
 }
@@ -1368,9 +1359,7 @@ void Quick2ViewCmdExecutor::TouchDown(const int &x, const int &y, Error **error)
 
     QPointF point = ConvertPointToQPoint(Point(x, y));
 
-    QTouchEvent *touchBeginEvent = createSimpleTouchEvent(QEvent::TouchBegin, Qt::TouchPointPressed, point);
-
-    QGuiApplication::postEvent(view, touchBeginEvent);
+    postTouchEvent(view, QEvent::TouchBegin, Qt::TouchPointPressed, point);
 
     QGuiApplication::processEvents();
 }
@@ -1383,9 +1372,7 @@ void Quick2ViewCmdExecutor::TouchUp(const int &x, const int &y, Error **error)
 
     QPointF point = ConvertPointToQPoint(Point(x, y));
 
-    QTouchEvent *touchEndEvent = createSimpleTouchEvent(QEvent::TouchEnd, Qt::TouchPointReleased, point);
-
-    QGuiApplication::postEvent(view, touchEndEvent);
+    postTouchEvent(view, QEvent::TouchEnd, Qt::TouchPointReleased, point);
 
     QGuiApplication::processEvents();
 }
@@ -1398,9 +1385,7 @@ void Quick2ViewCmdExecutor::TouchMove(const int &x, const int &y, Error **error)
 
     QPointF point = ConvertPointToQPoint(Point(x, y));
 
-    QTouchEvent *touchMoveEvent = createSimpleTouchEvent(QEvent::TouchUpdate, Qt::TouchPointMoved, point);
-
-    QGuiApplication::postEvent(view, touchMoveEvent);
+    postTouchEvent(view, QEvent::TouchUpdate, Qt::TouchPointMoved, point);
 
     QGuiApplication::processEvents();
 }
@@ -1432,13 +1417,11 @@ void Quick2ViewCmdExecutor::TouchLongClick(const ElementId& element, Error **err
 
     point = pItem->mapToScene(point);
 
-    QTouchEvent *touchBeginEvent = createSimpleTouchEvent(QEvent::TouchBegin, Qt::TouchPointPressed, point);
-    QGuiApplication::postEvent(view, touchBeginEvent);
+    postTouchEvent(view, QEvent::TouchBegin, Qt::TouchPointPressed, point);
 
     loop.exec();
 
-    QTouchEvent *touchEndEvent = createSimpleTouchEvent(QEvent::TouchEnd, Qt::TouchPointReleased, point);
-    QGuiApplication::postEvent(view, touchEndEvent);
+    postTouchEvent(view, QEvent::TouchEnd, Qt::TouchPointReleased, point);
 
     QGuiApplication::processEvents();
 
@@ -1478,16 +1461,13 @@ void Quick2ViewCmdExecutor::TouchScroll(const ElementId &element, const int &xof
     {
         QPointF touchPoint(startPoint.x()+offsetPoint.x()*i/stepCount, startPoint.y()+offsetPoint.y()*i/stepCount);
 
-        QTouchEvent *touchEvent;
         if (i == 0)
-            touchEvent = createSimpleTouchEvent(QEvent::TouchBegin, Qt::TouchPointPressed, touchPoint);
+            postTouchEvent(view, QEvent::TouchBegin, Qt::TouchPointPressed, touchPoint);
         else if (i == stepCount)
-            touchEvent = createSimpleTouchEvent(QEvent::TouchEnd, Qt::TouchPointReleased, touchPoint);
+            postTouchEvent(view, QEvent::TouchEnd, Qt::TouchPointReleased, touchPoint);
         else
-            touchEvent = createSimpleTouchEvent(QEvent::TouchUpdate, Qt::TouchPointMoved, touchPoint);
+            postTouchEvent(view, QEvent::TouchUpdate, Qt::TouchPointMoved, touchPoint);
 
-
-        QGuiApplication::postEvent(view, touchEvent);
         QTimer::singleShot(timeBetweenEvent, &loop, SLOT(quit()));
         loop.exec();
     }
@@ -1531,22 +1511,19 @@ void Quick2ViewCmdExecutor::TouchFlick(const ElementId &element, const int &xoff
     {
         QPointF touchPoint(startPoint.x()+offsetPoint.x()*i/stepCount, startPoint.y()+offsetPoint.y()*i/stepCount);
 
-        QTouchEvent *touchEvent;
         if (i == 0)
-            touchEvent = createSimpleTouchEvent(QEvent::TouchBegin, Qt::TouchPointPressed, touchPoint, velocity);
+            postTouchEvent(view, QEvent::TouchBegin, Qt::TouchPointPressed, touchPoint, velocity);
         else if (i == stepCount)
-            touchEvent = createSimpleTouchEvent(QEvent::TouchEnd, Qt::TouchPointReleased, touchPoint, velocity);
+            postTouchEvent(view, QEvent::TouchEnd, Qt::TouchPointReleased, touchPoint, velocity);
         else
-            touchEvent = createSimpleTouchEvent(QEvent::TouchUpdate, Qt::TouchPointMoved, touchPoint, velocity);
+            postTouchEvent(view, QEvent::TouchUpdate, Qt::TouchPointMoved, touchPoint, velocity);
 
-        QGuiApplication::postEvent(view, touchEvent);
         QTimer::singleShot(timeBetweenEvent, &loop, SLOT(quit()));
         loop.exec();
         if (i == stepCount)
         {
             QPointF touchPoint(startPoint);
-            touchEvent = createSimpleTouchEvent(QEvent::TouchCancel, Qt::TouchPointPressed, touchPoint);
-            QGuiApplication::postEvent(view, touchEvent);
+            postTouchEvent(view, QEvent::TouchCancel, Qt::TouchPointPressed, touchPoint);
         }
     }
     QGuiApplication::processEvents();
@@ -1584,7 +1561,37 @@ void Quick2ViewCmdExecutor::TouchPinchRotate(const ElementId &element, const int
     float degree = angle;
     float rad = qDegreesToRadians(degree);
 
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+    // PinchHandler and PinchArea only start the gesture once the fingers moved apart by more than
+    // the drag threshold. Rotating fingers at a constant distance never gets there, so move the
+    // fingers apart in a single step first (the scale is measured from that distance) and rotate
+    // them around the centre afterwards.
+    const float radius = 3 * dx;
+    const int stepCount = 20;
+    const int timeBetweenEvent = 15;
+    QEventLoop loop;
 
+    QPointF point1(startPoint);
+    QPointF point2(startPoint);
+    post2PointTouchEvent(view, QEvent::TouchBegin, Qt::TouchPointPressed, point1, point2);
+
+    point1 = QPointF(point.x() - radius, point.y());
+    point2 = QPointF(point.x() + radius, point.y());
+    post2PointTouchEvent(view, QEvent::TouchUpdate, Qt::TouchPointMoved, point1, point2);
+    QTimer::singleShot(timeBetweenEvent, &loop, SLOT(quit()));
+    loop.exec();
+
+    for (int i = 1; i <= stepCount; ++i)
+    {
+        point1 = QPointF(point.x() - radius*cos(rad*i/stepCount), point.y() - radius*sin(rad*i/stepCount));
+        point2 = QPointF(point.x() + radius*cos(rad*i/stepCount), point.y() + radius*sin(rad*i/stepCount));
+        post2PointTouchEvent(view, QEvent::TouchUpdate, Qt::TouchPointMoved, point1, point2);
+        QTimer::singleShot(timeBetweenEvent, &loop, SLOT(quit()));
+        loop.exec();
+    }
+
+    post2PointTouchEvent(view, QEvent::TouchEnd, Qt::TouchPointReleased, point1, point2);
+#else
     QTouchEvent *touchBeginEvent = create2PointTouchEvent(QEvent::TouchBegin, Qt::TouchPointPressed, startPoint, startPoint);
     QGuiApplication::postEvent(view, touchBeginEvent);
 
@@ -1604,6 +1611,7 @@ void Quick2ViewCmdExecutor::TouchPinchRotate(const ElementId &element, const int
             QGuiApplication::postEvent(view, touchEndEvent);
         }
     }
+#endif
 
     QGuiApplication::processEvents();
 }
@@ -1634,6 +1642,36 @@ void Quick2ViewCmdExecutor::TouchPinchZoom(const ElementId &element, const doubl
 
     QPointF startPoint(point.x(), point.y());
 
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+    // Same as in TouchPinchRotate: the fingers first move apart in a single step so that
+    // PinchHandler and PinchArea start the gesture, then the distance changes by the requested scale.
+    const float startRadius = 3 * qApp->styleHints()->startDragDistance();
+    const int stepCount = 20;
+    const int timeBetweenEvent = 15;
+    QEventLoop loop;
+
+    QPointF point1(startPoint);
+    QPointF point2(startPoint);
+    post2PointTouchEvent(view, QEvent::TouchBegin, Qt::TouchPointPressed, point1, point2);
+
+    point1 = QPointF(point.x() - startRadius, point.y());
+    point2 = QPointF(point.x() + startRadius, point.y());
+    post2PointTouchEvent(view, QEvent::TouchUpdate, Qt::TouchPointMoved, point1, point2);
+    QTimer::singleShot(timeBetweenEvent, &loop, SLOT(quit()));
+    loop.exec();
+
+    for (int i = 1; i <= stepCount; ++i)
+    {
+        const float radius = startRadius * (1 + (scale - 1) * i / stepCount);
+        point1 = QPointF(point.x() - radius, point.y());
+        point2 = QPointF(point.x() + radius, point.y());
+        post2PointTouchEvent(view, QEvent::TouchUpdate, Qt::TouchPointMoved, point1, point2);
+        QTimer::singleShot(timeBetweenEvent, &loop, SLOT(quit()));
+        loop.exec();
+    }
+
+    post2PointTouchEvent(view, QEvent::TouchEnd, Qt::TouchPointReleased, point1, point2);
+#else
     float dx;
 
     if (scale >= 1)
@@ -1641,8 +1679,8 @@ void Quick2ViewCmdExecutor::TouchPinchZoom(const ElementId &element, const doubl
     else
         dx = (1-scale)*qApp->styleHints()->startDragDistance();
 
-    QTouchEvent *touchBeginEvent = create2PointTouchEvent(QEvent::TouchBegin, Qt::TouchPointPressed, startPoint, startPoint);
-    QGuiApplication::postEvent(view, touchBeginEvent);
+    QPointF startPoint1(startPoint);
+    post2PointTouchEvent(view, QEvent::TouchBegin, Qt::TouchPointPressed, startPoint, startPoint1);
 
     int stepCount = 20;
 
@@ -1663,15 +1701,12 @@ void Quick2ViewCmdExecutor::TouchPinchZoom(const ElementId &element, const doubl
                 point1.setX(startPoint.x() + qApp->styleHints()->startDragDistance() - dx*i/stepCount);
         }
 
-        QTouchEvent *touchMoveEvent = create2PointTouchEvent(QEvent::TouchUpdate, Qt::TouchPointMoved, point2, point1);
-        QGuiApplication::postEvent(view, touchMoveEvent);
+        post2PointTouchEvent(view, QEvent::TouchUpdate, Qt::TouchPointMoved, point2, point1);
 
         if (i == stepCount)
-        {
-            QTouchEvent *touchEndEvent = create2PointTouchEvent(QEvent::TouchEnd, Qt::TouchPointReleased, point2, point1);
-            QGuiApplication::postEvent(view, touchEndEvent);
-        }
+            post2PointTouchEvent(view, QEvent::TouchEnd, Qt::TouchPointReleased, point2, point1);
     }
+#endif
 
     QGuiApplication::processEvents();
 }

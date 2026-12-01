@@ -136,6 +136,10 @@ if(WD_CONFIG_QUICK)
       src/webdriver/extension_qt/quick2_extension.cc
     )
     wd_qt_targets(_qt_libs Core Gui Widgets Network Qml Quick)
+    if(WD_QT_VERSION STREQUAL "6")
+      wd_qt_targets(_qt_test_libs Test)
+      list(APPEND _qt_libs ${_qt_test_libs})
+    endif()
   else()
     set(_quick_sources
       src/webdriver/extension_qt/qml_view_creator.cc

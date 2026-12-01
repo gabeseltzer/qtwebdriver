@@ -44,6 +44,11 @@ if(WD_CONFIG_WEBKIT AND WD_QT_VERSION STREQUAL "6")
                       "Disable it or select another Qt with WD_QT_VERSION / CMAKE_PREFIX_PATH.")
 endif()
 
+if(WD_CONFIG_QUICK AND WD_QT_VERSION STREQUAL "6")
+  # Quick touch injection (TouchFlick) uses QTest::touchEvent on Qt 6.
+  list(APPEND _wd_qt56_required Test)
+endif()
+
 if(WD_QT_VERSION STREQUAL "6" OR WD_QT_VERSION STREQUAL "5")
   find_package(Qt${WD_QT_VERSION} REQUIRED COMPONENTS ${_wd_qt56_required})
   set(WD_QT_VERSION_FULL ${Qt${WD_QT_VERSION}Core_VERSION})

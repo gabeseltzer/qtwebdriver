@@ -27,6 +27,7 @@
               '-lQt6Widgets',
               '-lQt6Quick',
               '-lQt6Qml',
+              '-lQt6Test',
               '-lQt6Sql',
               '-lQt6Gui',
               '-lQt6Xml',
