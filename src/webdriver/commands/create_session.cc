@@ -36,16 +36,19 @@ void CreateSession::ExecutePost(Response* const response) {
     const DictionaryValue* desired_caps_dict;
     const DictionaryValue* required_caps_dict = NULL;
     
-    // Support both W3C WebDriver protocol (capabilities) and JSONWire protocol (desiredCapabilities)
-    // Try W3C format first
+    // Support both W3C WebDriver protocol (capabilities) and JSONWire protocol (desiredCapabilities).
+    // Selenium 3 sends both, with a mostly empty W3C part ({"firstMatch":[{}]}), so desiredCapabilities
+    // must take precedence, otherwise reuseUI/browserStartWindow are lost.
     const DictionaryValue* capabilities_dict = NULL;
-    if (GetDictionaryParameter("capabilities", &capabilities_dict)) {
+    if (GetDictionaryParameter("desiredCapabilities", &desired_caps_dict)) {
+        // JSONWire format
+    } else if (GetDictionaryParameter("capabilities", &capabilities_dict)) {
         // W3C format: capabilities.alwaysMatch or capabilities.firstMatch
         if (!capabilities_dict->GetDictionary("alwaysMatch", &desired_caps_dict)) {
             // If no alwaysMatch, try to use capabilities directly
             desired_caps_dict = capabilities_dict;
         }
-    } else if (!GetDictionaryParameter("desiredCapabilities", &desired_caps_dict)) {
+    } else {
         // Neither W3C nor JSONWire format found
         response->SetError(new Error(
             kBadRequest, "Missing or invalid 'capabilities' or 'desiredCapabilities'"));
@@ -145,6 +148,8 @@ void CreateSession::ExecutePost(Response* const response) {
     
     // Set the response value with session data
     response->SetValue(session_data);
+    // Selenium 3 (JSONWire) clients read the session id from the top level of the response.
+    response->SetField("sessionId", Value::CreateStringValue(session->id()));
     // Return 200 OK instead of 303 redirect for W3C compatibility
     response->SetStatus(kSuccess);
 }
