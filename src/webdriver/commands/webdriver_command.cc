@@ -46,6 +46,7 @@ bool WebDriverCommand::Init(Response* const response) {
             new Error(kSessionNotFound, "Session not found: " + session_id_));
         return false;
     }
+    response->SetW3C(session_->is_w3c());
 
     std::string message = base::StringPrintf(
         "Command received (%s)", JoinString(path_segments_, '/').c_str());

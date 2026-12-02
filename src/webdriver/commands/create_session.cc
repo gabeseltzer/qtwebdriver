@@ -60,8 +60,12 @@ void CreateSession::ExecutePost(Response* const response) {
     // must take precedence, otherwise reuseUI/browserStartWindow are lost.
     const DictionaryValue* capabilities_dict = NULL;
     scoped_ptr<DictionaryValue> w3c_caps;
+    // W3C is the default, only clients sending nothing but desiredCapabilities are treated as legacy.
+    bool is_w3c = true;
     if (GetDictionaryParameter("desiredCapabilities", &desired_caps_dict)) {
         // JSONWire format
+        is_w3c = false;
+        response->SetW3C(false);
     } else if (GetDictionaryParameter("capabilities", &capabilities_dict)) {
         // W3C format: merge capabilities.alwaysMatch with the first entry of capabilities.firstMatch
         w3c_caps.reset(new DictionaryValue());
@@ -115,6 +119,7 @@ void CreateSession::ExecutePost(Response* const response) {
 
     // Session manages its own liftime, so do not call delete.
     Session* session = new Session();
+    session->set_w3c(is_w3c);
     Error* error = session->Init(desired_caps_dict, required_caps_dict);
     if (error) {
         response->SetError(error);

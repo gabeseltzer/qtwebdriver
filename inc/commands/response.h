@@ -38,6 +38,15 @@ public:
     /// is taken from the caller.
     void SetError(Error* error);
 
+    /// @return true if this response was configured with SetError
+    bool IsError() const;
+
+    /// Selects the format produced by ToJSON(): W3C WebDriver when true,
+    /// (legacy) JSON Wire Protocol when false. W3C is the default.
+    void SetW3C(bool w3c);
+
+    bool IsW3C() const;
+
     /// Sets a JSON field in this response. The key may be a "." delimitted
     /// string to indicate the value should be set in a nested object. Any
     /// previously set value for the key will be deleted.
@@ -52,6 +61,8 @@ public:
 
 private:
     base::DictionaryValue data_;
+    bool w3c_;
+    bool is_error_;
 
     DISALLOW_COPY_AND_ASSIGN(Response);
 };

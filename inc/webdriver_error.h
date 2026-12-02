@@ -43,6 +43,14 @@ enum ErrorCode {
     kInternalServerError = 500,
 };
 
+/// Returns the W3C WebDriver error code string (e.g. "no such element")
+/// that corresponds to the given legacy ErrorCode.
+const char* ErrorCodeToW3CError(ErrorCode code);
+
+/// Returns the HTTP status code the W3C WebDriver specification requires
+/// for the given legacy ErrorCode.
+int ErrorCodeToW3CHttpStatus(ErrorCode code);
+
 /// Represents a WebDriver error and the context within which the error occurred.
 class Error {
 public:

@@ -44,6 +44,7 @@ Session::Session()
       session_perf_log_(new PerfLog()),
       logger_(kAllLogLevel),
       id_(GenerateRandomID()),
+      w3c_(true),
       current_view_id_(ViewId()),
       current_frame_path_(FramePath()),
       thread_(id_.c_str()),
@@ -348,6 +349,14 @@ void Session::Terminate() {
 
 const std::string& Session::id() const {
     return id_;
+}
+
+bool Session::is_w3c() const {
+    return w3c_;
+}
+
+void Session::set_w3c(bool w3c) {
+    w3c_ = w3c;
 }
 
 const FramePath& Session::current_frame() const {

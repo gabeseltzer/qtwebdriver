@@ -410,6 +410,10 @@ void Server::PrepareHttpResponse(const std::string& request_method,
         break;
     }
 
+    // The W3C specification defines the HTTP status for each error.
+    if (command_response.IsW3C() && command_response.IsError())
+        http_response->set_status(ErrorCodeToW3CHttpStatus(status));
+
     http_response->SetMimeType("application/json; charset=utf-8");
 
     // Sets access control headers to allow cross-origin resource sharing from any origin.

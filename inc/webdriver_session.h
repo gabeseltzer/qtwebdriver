@@ -129,6 +129,12 @@ public:
     /// @return session id
     const std::string& id() const;
 
+    /// @return true if the session was created by a W3C client (responses use the W3C format),
+    /// false for (legacy) JSON Wire Protocol clients. W3C is the default.
+    bool is_w3c() const;
+
+    void set_w3c(bool w3c);
+
     const FramePath& current_frame() const;
 
     void set_current_frame(const FramePath& frame);
@@ -246,6 +252,7 @@ private:
 
     // session id
     const std::string id_;
+    bool w3c_;
     ViewId current_view_id_;
     FramePath current_frame_path_;
 
