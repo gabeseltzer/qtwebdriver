@@ -41,7 +41,7 @@ class QtWebDriverClient:
             capabilities = {
                 "desiredCapabilities": {
                     "browserName": "Qt",
-                    "platform": "ANY"
+                    "platformName": "ANY"
                 }
             }
         
