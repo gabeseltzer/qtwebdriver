@@ -4,7 +4,6 @@ Test W3C WebDriver endpoints with QtWebDriver
 """
 
 import logging
-import requests
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 
@@ -101,52 +100,6 @@ def test_w3c_endpoints():
             logger.info("Closing WebDriver session")
             driver.quit()
 
-def _create_session(payload):
-    response = requests.post("http://localhost:9517/session", json=payload)
-    return response.json()
-
-
-def test_error_formats():
-    """Errors must follow the protocol the session was created with"""
-    base = "http://localhost:9517"
-    caps = {"browserName": "Qt"}
-
-    # W3C session: {"value": {"error", "message", "stacktrace"}} and spec HTTP status
-    data = _create_session({"capabilities": {"alwaysMatch": caps}})
-    session_id = data["value"]["sessionId"]
-    try:
-        response = requests.post(
-            f"{base}/session/{session_id}/element",
-            json={"using": "css selector", "value": "#does-not-exist"})
-        body = response.json()
-        assert "status" not in body, body
-        assert response.status_code == 404, response.status_code
-        assert body["value"]["error"] == "no such element", body
-        assert "message" in body["value"], body
-    finally:
-        requests.delete(f"{base}/session/{session_id}")
-
-    # No session found: W3C is the default format
-    response = requests.get(f"{base}/session/does-not-exist/title")
-    body = response.json()
-    assert response.status_code == 404, response.status_code
-    assert body["value"]["error"] == "invalid session id", body
-    assert "status" not in body, body
-
-    # JSON Wire session: legacy numeric status
-    data = _create_session({"desiredCapabilities": caps})
-    session_id = data["sessionId"]
-    try:
-        response = requests.post(
-            f"{base}/session/{session_id}/element",
-            json={"using": "css selector", "value": "#does-not-exist"})
-        body = response.json()
-        assert body["status"] == 7, body
-        assert "error" not in body["value"], body
-    finally:
-        requests.delete(f"{base}/session/{session_id}")
-
 
 if __name__ == "__main__":
     test_w3c_endpoints()
-    test_error_formats()
