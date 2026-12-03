@@ -32,6 +32,7 @@ enum ErrorCode {
     kUnexpectedAlertOpen = 26,
     kNoAlertOpenError = 27,
     kScriptTimeout = 28,
+    kInvalidSelector = 32,
     kMoveTargetOutOfBounds = 34,
     kCommandNotSupported = 50,
 

@@ -280,6 +280,40 @@ To make the embedded approach (Option 1) work with Qt 6, QtWebDriver would need:
 
 ---
 
+## Finding Elements (Locators)
+
+The W3C specification only knows the strategies `css selector`, `link text`, `partial link text`,
+`tag name` and `xpath`. Selenium 4 clients therefore turn `By.id`, `By.name` and `By.className` into CSS
+selectors, and Selenium 3 / JSON Wire clients send the strategies `id`, `name` and `class name`. The widget
+and QML views have no DOM, so `find_element_commands.cc` converts exactly these generated selectors back:
+
+| Lookup | Python (Selenium 4.54) | Java (trunk) | C# (trunk) | JSON Wire (Selenium 3) |
+|---|---|---|---|---|
+| `By.id("btn-hello")` | `[id="btn-hello"]` | `#btn\-hello` | `#btn\-hello` | `id` / `btn-hello` |
+| `By.name("x")` | `[name="x"]` | `*[name='x']` | `*[name ="x"]` | `name` / `x` |
+| `By.className("Foo")` | `.Foo` | `.Foo` | `.Foo` | `class name` / `Foo` |
+
+Python does not escape the value. Java and C# escape special characters including `-` (`btn\-hello`) and
+write a leading digit as a hex escape (`\31 a`); the server removes these escapes. Also accepted: single or
+double quotes, an unquoted value, spaces inside the brackets, and `*` in front. (Java and C# columns are
+taken from the sources on GitHub, `W3CHttpCommandCodec`/`Css.java` and `By.cs`; older releases may differ.)
+
+How the views resolve the converted locators:
+
+| Locator | Widgets (`QWidget`) | QML / Quick items |
+|---|---|---|
+| `id` (`By.id`, `#x`, `[id=x]`) | `objectName` | `objectName` |
+| `class name` (`By.className`, `.x`) | exact Qt class name, e.g. `QPushButton` | exact class name |
+| `name` (`By.name`, `[name=x]`) | `windowTitle()` of the child widgets | not supported |
+| `tag name` | not supported | class name |
+| `xpath` | supported | supported |
+| other CSS, `link text`, `partial link text` | not supported | not supported |
+
+Unsupported locators and selectors fail with `invalid selector` (HTTP 400, JSON Wire status 32). An
+element that does not exist fails with `no such element` (HTTP 404, status 7).
+
+---
+
 ## Files Created/Modified
 
 ### New Files

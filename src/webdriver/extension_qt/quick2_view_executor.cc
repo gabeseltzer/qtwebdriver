@@ -751,6 +751,12 @@ void Quick2ViewCmdExecutor::FindElements(const ElementId& root_element, const st
 
     session_->logger().Log(kFineLogLevel, "FindElements, loc:"+locator+" query:"+query);
 
+    if (locator != LocatorType::kClassName && locator != LocatorType::kTagName &&
+        locator != LocatorType::kId && locator != LocatorType::kXpath) {
+        *error = new Error(kInvalidSelector, "Locator '" + locator + "' is not supported by QML views");
+        return;
+    }
+
     Error* tmp_error = NULL;
     QQuickItem *parentItem = getElement(root_element, &tmp_error);
     scoped_ptr<Error> scoped_err(tmp_error);
@@ -1743,11 +1749,7 @@ bool Quick2ViewCmdExecutor::FilterElement(const QQuickItem* item, const std::str
         if (query == item->objectName().toStdString())
             return true;
     } else {
-        session_->logger().Log(kWarningLogLevel, "unsupported locator - "+locator);
-        // LocatorType::kName
-        // LocatorType::kLinkText
-        // LocatorType::kPartialLinkText
-        // LocatorType::kCss
+        // Other locators are rejected in FindElements().
     }
 
     return false;

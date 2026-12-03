@@ -49,6 +49,8 @@ const char* DefaultMessageForErrorCode(ErrorCode code) {
       return "Timed out waiting for asyncrhonous script";
     case kJavaScriptError:
       return "JavaScript error";
+    case kInvalidSelector:
+      return "The selector is invalid or not supported";
     case kMoveTargetOutOfBounds:
       return "Move target is out of bounds";
     case kCommandNotSupported:
@@ -78,6 +80,7 @@ const char* ErrorCodeToW3CError(ErrorCode code) {
     case kJavaScriptError:
       return "javascript error";
     case kXPathLookupError:
+    case kInvalidSelector:
       return "invalid selector";
     case kTimeout:
       return "timeout";
@@ -124,6 +127,7 @@ int ErrorCodeToW3CHttpStatus(ErrorCode code) {
     case kElementNotSelectable:
     case kInvalidElementState:
     case kXPathLookupError:
+    case kInvalidSelector:
     case kInvalidCookieDomain:
     case kBadRequest:
       return 400;

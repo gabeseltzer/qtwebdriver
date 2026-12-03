@@ -931,6 +931,12 @@ void QWidgetViewCmdExecutor::FindElements(const ElementId& root_element, const s
 
     session_->logger().Log(kFineLogLevel, "FindNativeElements, loc:"+locator+" query:"+query);
 
+    if (locator != LocatorType::kClassName && locator != LocatorType::kId &&
+        locator != LocatorType::kName && locator != LocatorType::kXpath) {
+        *error = new Error(kInvalidSelector, "Locator '" + locator + "' is not supported by widget views");
+        return;
+    }
+
     Error* tmp_error = NULL;
     QWidget *parentWidget = getWidget(root_element, &tmp_error);
     scoped_ptr<Error> scoped_err(tmp_error);
@@ -1588,11 +1594,7 @@ bool QWidgetViewCmdExecutor::MatchNativeElement(const QObject* item, const std::
             if (query == (qobject_cast<const QWidget*>(item))->windowTitle().toStdString())
                 return true;
     } else {
-        session_->logger().Log(kWarningLogLevel, "unsupported locator - "+locator);
-        // LocatorType::kLinkText
-        // LocatorType::kPartialLinkText
-        // LocatorType::kCss
-        // LocatorType::kTagName
+        // Other locators are rejected in FindElements().
     }
 
     return false;
