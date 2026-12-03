@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Builds the Qt 5 test application (test_qt_app.cpp) with embedded QtWebDriver.
-# For Qt 6 use build_qt6_app_embedded.sh (qt6_test_app.cpp).
+# Builds the Qt 5 test application (qt_widgets_test_app.cpp) with embedded QtWebDriver.
+# For Qt 6 use build_qt6_app_embedded.sh (qt6_widgets_test_app.cpp).
 #
 # Prerequisite: the QtWebDriver static libraries, built with the same Qt 5, e.g.
 #   cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 5 prefix> -DWD_QT_VERSION=5
@@ -13,14 +13,14 @@
 #   WD_BUILD   directory with libWebDriver_core.a, libWebDriver_extension_qt_base.a
 #              and libchromium_base.a (default: <repo>/out/cmake/libs)
 #   OUT_DIR    where the moc file and the executable are written
-#              (default: <repo>/out/test_qt_app)
+#              (default: <repo>/out/qt_widgets_test_app)
 
 set -e
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 WD_ROOT="$(dirname "$SCRIPT_DIR")"
 WD_BUILD="${WD_BUILD:-$WD_ROOT/out/cmake/libs}"
-OUT_DIR="${OUT_DIR:-$WD_ROOT/out/test_qt_app}"
+OUT_DIR="${OUT_DIR:-$WD_ROOT/out/qt_widgets_test_app}"
 
 # Finds a working qmake of Qt 5
 QMAKE=""
@@ -64,13 +64,13 @@ done
 
 mkdir -p "$OUT_DIR"
 
-# The source is compiled from a copy in OUT_DIR: it includes "test_qt_app.moc", and a quoted include
+# The source is compiled from a copy in OUT_DIR: it includes "qt_widgets_test_app.moc", and a quoted include
 # is looked up next to the including file first, so a stale moc file next to the original source
 # (generated with another Qt version) would be picked up instead of the fresh one.
-cp "$SCRIPT_DIR/test_qt_app.cpp" "$OUT_DIR/test_qt_app.cpp"
+cp "$SCRIPT_DIR/qt_widgets_test_app.cpp" "$OUT_DIR/qt_widgets_test_app.cpp"
 
 echo "Running moc..."
-"$QT_BINS/moc" "$OUT_DIR/test_qt_app.cpp" -o "$OUT_DIR/test_qt_app.moc"
+"$QT_BINS/moc" "$OUT_DIR/qt_widgets_test_app.cpp" -o "$OUT_DIR/qt_widgets_test_app.moc"
 
 # Only <repo>/inc and <repo>/src/webdriver go onto the include path. Do not add
 # <repo>/inc/base (or other subdirectories of inc): it contains a time.h that would
@@ -92,8 +92,8 @@ g++ -std=gnu++17 -fPIC \
     -I"$WD_ROOT/inc" \
     -I"$WD_ROOT/src/webdriver" \
     -I"$SCRIPT_DIR" \
-    "$OUT_DIR/test_qt_app.cpp" \
-    -o "$OUT_DIR/test_qt_app" \
+    "$OUT_DIR/qt_widgets_test_app.cpp" \
+    -o "$OUT_DIR/qt_widgets_test_app" \
     -L"$QT_LIBS" \
     "$WD_BUILD/libWebDriver_core.a" \
     "$WD_BUILD/libWebDriver_extension_qt_base.a" \
@@ -106,5 +106,5 @@ g++ -std=gnu++17 -fPIC \
     -ldl \
     -Wl,-rpath,"$QT_LIBS"
 
-echo "Build successful! Binary: $OUT_DIR/test_qt_app"
-echo "To run: $SCRIPT_DIR/run_test_app.sh (or $OUT_DIR/test_qt_app --port=9517)"
+echo "Build successful! Binary: $OUT_DIR/qt_widgets_test_app"
+echo "To run: $SCRIPT_DIR/run_test_app.sh (or $OUT_DIR/qt_widgets_test_app --port=9517)"

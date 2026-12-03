@@ -1,22 +1,19 @@
 /****************************************************************************
 **
-** Qt 6 Test Application with Embedded QtWebDriver
-**
-** This application embeds QtWebDriver server following the wiki approach:
-** https://github.com/cisco-open-source/qtwebdriver/wiki/Use-QtWebDriver-to-run-your-application
+** QtWebDriver Test Application with UI Buttons
 **
 ****************************************************************************/
 
 // Qt headers
-#include <QApplication>
-#include <QMainWindow>
-#include <QPushButton>
-#include <QLabel>
-#include <QLineEdit>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QWidget>
-#include <QGroupBox>
+#include <QtWidgets/QApplication>
+#include <QtWidgets/QMainWindow>
+#include <QtWidgets/QPushButton>
+#include <QtWidgets/QLabel>
+#include <QtWidgets/QLineEdit>
+#include <QtWidgets/QVBoxLayout>
+#include <QtWidgets/QHBoxLayout>
+#include <QtWidgets/QWidget>
+#include <QtWidgets/QGroupBox>
 #include <QFont>
 
 // QtWebDriver headers
@@ -27,7 +24,7 @@ class TestWindow : public QMainWindow {
 
 public:
     TestWindow(QWidget *parent = nullptr) : QMainWindow(parent) {
-        setWindowTitle("QtWebDriver Qt 6 Test Application");
+        setWindowTitle("QtWebDriver Test Application");
         setMinimumSize(600, 500);
 
         // Central widget
@@ -39,7 +36,7 @@ public:
         mainLayout->setContentsMargins(20, 20, 20, 20);
 
         // Title
-        QLabel *titleLabel = new QLabel("QtWebDriver Qt 6 Test Application", this);
+        QLabel *titleLabel = new QLabel("QtWebDriver Test Application", this);
         QFont titleFont = titleLabel->font();
         titleFont.setPointSize(18);
         titleFont.setBold(true);
@@ -138,7 +135,7 @@ public:
 
 private slots:
     void onHelloClicked() {
-        resultLabel->setText("Hello from Qt 6 QtWebDriver!");
+        resultLabel->setText("Hello from QtWebDriver!");
     }
 
     void onGoodbyeClicked() {
@@ -198,7 +195,7 @@ int main(int argc, char *argv[]) {
     app.setQuitOnLastWindowClosed(false);
     
     // Set application name for QtWebDriver to find
-    app.setApplicationName("QtWebDriverQt6TestApp");
+    app.setApplicationName("QtWebDriverTestApp");
     app.setOrganizationName("QtWebDriver");
 
     // Initialize QtWebDriver server (embedded mode)
@@ -206,9 +203,10 @@ int main(int argc, char *argv[]) {
     wd_helpers::setup(argc, argv);
 
     TestWindow window;
+    window.setWindowTitle("QtWebDriver Test Application");
     window.show();
 
     return app.exec();
 }
 
-#include "qt6_test_app.moc"
+#include "qt_widgets_test_app.moc"

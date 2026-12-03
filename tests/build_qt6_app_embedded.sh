@@ -92,16 +92,16 @@ echo ""
 echo "Generating moc file..."
 cd "$SCRIPT_DIR"
 if [ -f "$QT_INSTALL_LIBEXECS/moc" ]; then
-    "$QT_INSTALL_LIBEXECS/moc" qt6_test_app.cpp -o qt6_test_app.moc
+    "$QT_INSTALL_LIBEXECS/moc" qt6_widgets_test_app.cpp -o qt6_widgets_test_app.moc
 else
-    moc qt6_test_app.cpp -o qt6_test_app.moc
+    moc qt6_widgets_test_app.cpp -o qt6_widgets_test_app.moc
 fi
 
 if [ $? -ne 0 ]; then
     echo "Error: moc generation failed"
     exit 1
 fi
-echo "  ✓ Generated qt6_test_app.moc"
+echo "  ✓ Generated qt6_widgets_test_app.moc"
 echo ""
 
 # Compile with QtWebDriver support
@@ -121,8 +121,8 @@ g++ -std=gnu++17 -fPIC \
     -I"$QT_INSTALL_HEADERS/QtNetwork" \
     -I"$REPO_ROOT/inc" \
     -I"$REPO_ROOT/src/webdriver" \
-    qt6_test_app.cpp \
-    -o qt6_test_app_embedded \
+    qt6_widgets_test_app.cpp \
+    -o qt6_widgets_test_app_embedded \
     -L"$QT_INSTALL_LIBS" \
     -L"$WD_BUILD" \
     "$WD_BUILD/libWebDriver_core.a" \
@@ -142,10 +142,10 @@ if [ $? -eq 0 ]; then
     echo "Build successful!"
     echo "================================================"
     echo ""
-    echo "Executable: $SCRIPT_DIR/qt6_test_app_embedded"
+    echo "Executable: $SCRIPT_DIR/qt6_widgets_test_app_embedded"
     echo ""
     echo "To run the application with embedded QtWebDriver:"
-    echo "  $SCRIPT_DIR/qt6_test_app_embedded --port=9517"
+    echo "  $SCRIPT_DIR/qt6_widgets_test_app_embedded --port=9517"
     echo ""
     echo "The QtWebDriver server will start automatically on the specified port."
     echo "You can then connect with Selenium/WebDriver clients."

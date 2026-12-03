@@ -13,18 +13,18 @@ set(CMAKE_AUTOUIC ON)
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
 
 # Create the executable
-add_executable(qt6_test_app
-    qt6_test_app.cpp
+add_executable(qt6_widgets_test_app
+    qt6_widgets_test_app.cpp
 )
 
 # Link Qt6 libraries
-target_link_libraries(qt6_test_app
+target_link_libraries(qt6_widgets_test_app
     Qt6::Core
     Qt6::Widgets
 )
 
 # Set executable properties
-set_target_properties(qt6_test_app PROPERTIES
+set_target_properties(qt6_widgets_test_app PROPERTIES
     WIN32_EXECUTABLE TRUE
     MACOSX_BUNDLE TRUE
 )

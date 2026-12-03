@@ -5,16 +5,16 @@
 # Environment variables (all optional):
 #   QT_PATH   Qt 5 installation prefix, only needed if the Qt libraries are not found by the
 #             run path stored in the executable
-#   OUT_DIR   directory the application was built into (default: <repo>/out/test_qt_app)
+#   OUT_DIR   directory the application was built into (default: <repo>/out/qt_widgets_test_app)
 #   QT_QPA_PLATFORM=offscreen   run without a display
 #
 # Arguments are passed to the application, e.g. --port=9517 --verbose
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-OUT_DIR="${OUT_DIR:-$(dirname "$SCRIPT_DIR")/out/test_qt_app}"
+OUT_DIR="${OUT_DIR:-$(dirname "$SCRIPT_DIR")/out/qt_widgets_test_app}"
 
-if [ ! -x "$OUT_DIR/test_qt_app" ]; then
-    echo "Error: $OUT_DIR/test_qt_app not found. Run ./build_test_app.sh first"
+if [ ! -x "$OUT_DIR/qt_widgets_test_app" ]; then
+    echo "Error: $OUT_DIR/qt_widgets_test_app not found. Run ./build_test_app.sh first"
     exit 1
 fi
 
@@ -26,4 +26,4 @@ echo "Starting application with embedded QtWebDriver"
 echo "WebDriver listens on port 9517 by default (--port=XXXX to change it)"
 echo "Press Ctrl+C to stop"
 
-exec "$OUT_DIR/test_qt_app" --port=9517 --verbose "$@"
+exec "$OUT_DIR/qt_widgets_test_app" --port=9517 --verbose "$@"

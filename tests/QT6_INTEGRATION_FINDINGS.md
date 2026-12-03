@@ -65,14 +65,14 @@ The server accepts the usual switches, e.g. `--port=9517 --verbose`.
 
 ## 4. Test application
 
-`tests/qt6_test_app.cpp` is a widgets application with buttons, a counter and a text field; every
-widget has an `objectName`. (`tests/test_qt_app.cpp` is the same application for Qt 5, built with
+`tests/qt6_widgets_test_app.cpp` is a widgets application with buttons, a counter and a text field; every
+widget has an `objectName`. (`tests/qt_widgets_test_app.cpp` is the same application for Qt 5, built with
 `tests/build_test_app.sh`.)
 
 ```bash
 export PATH=/opt/Qt/6.12.0/gcc_64/bin:$PATH      # qmake6 is used to find Qt
 WD_BUILD=out/cmake/libs tests/build_qt6_app_embedded.sh
-QT_QPA_PLATFORM=offscreen tests/qt6_test_app_embedded --port=9517   # without display
+QT_QPA_PLATFORM=offscreen tests/qt6_widgets_test_app_embedded --port=9517   # without display
 ```
 
 `WD_BUILD` is the library directory (default `out/desktop/release/Default` of the gyp build).
