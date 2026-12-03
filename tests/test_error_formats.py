@@ -11,7 +11,10 @@ Needs a QtWebDriver server with a Qt application on port 9517.
 import requests
 
 BASE = "http://localhost:9517"
+# Deleting a session closes all application windows unless it was created with reuseUI
 CAPS = {"browserName": "Qt"}
+W3C_CAPS = {**CAPS, "qtwd:reuseUI": True}
+JSON_WIRE_CAPS = {**CAPS, "reuseUI": True}
 
 
 def _create_session(payload):
@@ -27,7 +30,7 @@ def _find_missing_element(session_id):
 def test_error_formats():
     """Errors must follow the protocol the session was created with"""
     # W3C session: {"value": {"error", "message", "stacktrace"}} and spec HTTP status
-    data = _create_session({"capabilities": {"alwaysMatch": CAPS}})
+    data = _create_session({"capabilities": {"alwaysMatch": W3C_CAPS}})
     session_id = data["value"]["sessionId"]
     try:
         response = _find_missing_element(session_id)
@@ -47,7 +50,7 @@ def test_error_formats():
     assert "status" not in body, body
 
     # JSON Wire session: legacy numeric status
-    data = _create_session({"desiredCapabilities": CAPS})
+    data = _create_session({"desiredCapabilities": JSON_WIRE_CAPS})
     session_id = data["sessionId"]
     try:
         body = _find_missing_element(session_id).json()
