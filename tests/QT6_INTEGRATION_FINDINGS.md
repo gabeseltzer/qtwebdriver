@@ -1,286 +1,97 @@
-# QtWebDriver Qt 6 Integration Findings
+# Embedding QtWebDriver into a Qt 6 application
 
-**Date**: November 3, 2025  
-**Objective**: Embed QtWebDriver into a Qt 6.8.2 application (Wiki Option 1)  
-**Result**: BLOCKED - Fundamental incompatibilities discovered
+QtWebDriver can be embedded into a Qt 6 application (single process, no separate WebDriver
+executable). This document describes how to do it and what to watch out for.
 
----
+Verified with Qt 6.8.8 and 6.12.0, g++ 15.2 and the CMake build of this repository: the complete
+build (core, widgets extension `WebDriver_extension_qt_base`, Quick extension
+`WebDriver_extension_qt_quick`, tests) compiles without changes, and the widgets test application
+runs. Qt 6.12.0 was used for the functional tests with Selenium.
 
-## Executive Summary
+## 1. Build the QtWebDriver libraries
 
-Attempting to embed QtWebDriver directly into a Qt 6 application (following the wiki's Option 1 approach) revealed **fundamental incompatibilities** between QtWebDriver's Chromium base library and Qt 6. The root cause is a conflict between:
+```bash
+cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=/opt/Qt/6.12.0/gcc_64
+cmake --build out/cmake -j
+```
 
-1. **QtWebDriver's Chromium base**: Designed for Qt 4/5 with C++11
-2. **Qt 6 requirements**: Requires C++17 with modern standard library
+The static libraries end up in `out/cmake/libs`: `libWebDriver_core.a`,
+`libWebDriver_extension_qt_base.a` (and `..._quick.a`), `libchromium_base.a`.
+Applications that use CMake simply link `QtWebDriver::QtWebDriver` (see the top-level `Readme.md`),
+which provides include paths, definitions and the C++17 requirement.
 
-The integration fails during compilation due to **time.h include ordering conflicts** that cannot be resolved without modifying QtWebDriver's core codebase.
+## 2. Compile and link your own application without CMake
 
----
+`tests/build_qt6_app_embedded.sh` shows a plain `g++` command line.
+What matters:
 
-## Background: Integration Approaches
+| Setting | Reason |
+|---|---|
+| Include path: `<repo>/inc` and `<repo>/src/webdriver` only | QtWebDriver headers include each other as `"base/..."`, `"commands/..."`, `"extension_qt/..."`. |
+| **Never** add `<repo>/inc/base` (or other subdirectories of `inc`) | `inc/base/time.h` would shadow the system `<time.h>`. `<ctime>`, which Qt 6's `<chrono>` includes, then fails with `'clock' has not been declared in '::'` (and the same for `mktime`, `time`, ...). The order of includes does not matter, only the include path. |
+| `-std=gnu++17` | Qt 6 needs C++17 (older standards fail in `qcompilerdetection.h`). The Chromium base code uses `typeof` (`inc/base/eintr_wrapper.h`), which exists only with GNU extensions, see section 6. |
+| `-DOS_POSIX -DQT_NO_OPENGL -D__STDC_FORMAT_MACROS` | The definitions the CMake targets export to their consumers (`OS_WIN` and others on other platforms). `OS_POSIX` selects the command line handling, so it must match the libraries. |
+| Link: `libWebDriver_core.a`, `libWebDriver_extension_qt_base.a`, `libchromium_base.a`, `Qt6Core Qt6Gui Qt6Widgets Qt6Network`, `pthread`, `dl` | Add `libWebDriver_extension_qt_quick.a` and `Qt6Qml Qt6Quick Qt6Test` when using the Quick extension. |
 
-From the [QtWebDriver wiki](https://github.com/cisco-open-source/qtwebdriver/wiki/Use-QtWebDriver-to-run-your-application), two approaches exist:
+No other flags are needed (in particular `-fpermissive`, `-D_GLIBCXX_USE_C99_STDINT_TR1`).
 
-### Option 1: Embedded (Attempted)
-- **Description**: Modify application code to embed QtWebDriver server
-- **Requirements**: 
-  - Include `Headers.h` 
-  - Call `wd_setup(argc, argv)` in main()
-  - Link against QtWebDriver static libraries
-- **Advantage**: Single process, direct control
-- **Status**: ❌ **BLOCKED** (incompatible with Qt 6)
+The Qt 6 specific code of QtWebDriver (`qsizetype` handling, the QML/Quick metatype code) is part
+of the libraries and builds without changes.
 
-### Option 2: Registration (Not Attempted)
-- **Description**: Register widget class with QtWebDriver, let WebDriver create the app
-- **Requirements**: No app modification, register class in WebDriver build
-- **Advantage**: No app code changes needed
-- **Status**: ⏸️ Not tested
+## 3. Start the server from `main()`
 
----
+Create the `QApplication` first, register the view extensions, then configure and start the server.
+Three headers do this, pick one:
 
-## Technical Issues Discovered
-
-### 1. C++ Standard Version Conflict
-
-**Issue**: Qt 6 requires C++17, QtWebDriver uses C++11
+| Header | Use |
+|---|---|
+| `tests/Headers_Qt6_Minimal.h` | `wd_setup(argc, argv)` for widgets applications. Uses `webdriver::RegisterWidgetExtension()` from the libraries. Shortest variant. |
+| `tests/wd_core_only.h` | `wd_helpers::setup(argc, argv)`. Same for widgets, but registers everything manually. Used by the test applications. |
+| `src/Test/Headers.h` | `wd_setup()` with Quick and the other extensions, as used by the QtWebDriver tests. |
 
 ```cpp
-// Qt 6.8.2 in qcompilerdetection.h:1260
-#error "Qt requires a C++17 compiler"
+int main(int argc, char *argv[]) {
+    base::AtExitManager exit;
+    QApplication app(argc, argv);
+    app.setQuitOnLastWindowClosed(false);
+    wd_helpers::setup(argc, argv);     // starts the server, default port 9517
+    MainWindow window;
+    window.show();
+    return app.exec();
+}
 ```
 
-**Impact**: When compiling with `-std=c++11`, Qt 6 headers fail immediately.
+The server accepts the usual switches, e.g. `--port=9517 --verbose`.
 
-**Attempted Fix**: Changed to `-std=c++17`
-- ✅ Qt 6 headers compile
-- ❌ Exposes deeper compatibility issues with QtWebDriver base
+## 4. Test application
 
----
+`tests/qt6_test_app.cpp` is a widgets application with buttons, a counter and a text field; every
+widget has an `objectName`. (`tests/test_qt_app.cpp` is the same application for Qt 5, built with
+`tests/build_test_app.sh`.)
 
-### 2. time.h Include Ordering Conflict (CRITICAL)
-
-**Root Cause**: Include dependency deadlock between Qt 6 and QtWebDriver
-
-```
-Qt 6 Headers
-  ↓
-QtCore/qelapsedtimer.h
-  ↓
-<chrono>  (C++17 standard library)
-  ↓
-<ctime>   (expects time functions in :: namespace)
-  ↓
-using ::clock;    ← ERROR: 'clock' has not been declared in '::'
-using ::difftime; ← ERROR: 'difftime' has not been declared in '::'
-using ::mktime;   ← ERROR: 'mktime' has not been declared in '::'
-using ::time;     ← ERROR: 'time' has not been declared in '::'
-...
+```bash
+export PATH=/opt/Qt/6.12.0/gcc_64/bin:$PATH      # qmake6 is used to find Qt
+WD_BUILD=out/cmake/libs tests/build_qt6_app_embedded.sh
+QT_QPA_PLATFORM=offscreen tests/qt6_test_app_embedded --port=9517   # without display
 ```
 
-**Why It Fails**:
-1. Qt 6's `<chrono>` pulls in `<ctime>` automatically
-2. `<ctime>` tries to import time functions into `std::` namespace
-3. QtWebDriver's `base/time.h` hasn't been included yet to define them
-4. If we include QtWebDriver first, Qt headers fail because they need to be included first
+`WD_BUILD` is the library directory (default `out/desktop/release/Default` of the gyp build).
+The script and `tests/build_test_app.sh` show a plain `g++` command line.
 
-**This is a chicken-and-egg problem with no solution** using the current QtWebDriver codebase.
+Verified with Selenium 4.54:
 
-**Attempted Workarounds** (all failed):
-- ❌ Include `<time.h>` before Qt headers → Still fails when `<ctime>` tries to import
-- ❌ Include QtWebDriver headers first → Qt templates fail to compile
-- ❌ Use `extern "C"` wrapper → Breaks C++ templates throughout Qt
-- ❌ Define time functions manually → Type mismatches with chromium base
-- ❌ `-fpermissive` flag → Still hard errors on undefined symbols
+- Session creation, window handles, timeouts, `/status`.
+- Clicking buttons and reading labels of the application window.
+- Errors arrive as W3C errors (`NoSuchElementException`, `invalid session id`, ...).
 
----
+Things to know when writing a client for the widgets extension:
 
-### 3. typeof Keyword (C++11 GCC Extension)
+- A new session creates an empty `QWidget`. To control the application's own window, request it by
+  title with the capability `qtwd:browserStartWindow` (`"*"` takes the first window). Only one
+  session can exist at a time; `qtwd:reuseUI: true` replaces an existing one.
+- Locators, see section 4.1.
 
-**Issue**: QtWebDriver uses `typeof` which isn't standard C++17
-
-```cpp
-// inc/base/eintr_wrapper.h:20
-typeof(x) __eintr_result__;  // ← Not valid in C++17
-```
-
-**Fix Applied**: `-Dtypeof=__typeof__`
-- ✅ Compiles in this file
-- ❌ Doesn't solve the time.h issue
-
----
-
-### 4. Template Deduction Failures
-
-**Issue**: Qt 6 template argument deduction stricter than Qt 5
-
-```cpp
-// Qt 6 error in qarraydatapointer.h:487
-error: no matching function for call to 'qMax(int, qsizetype)'
-note: deduced conflicting types for parameter 'const T' ('int' and 'long long int')
-```
-
-**Cause**: Qt 6 uses `qsizetype` (64-bit) where Qt 5 used `int`  
-**Impact**: Would require updating QtWebDriver's extension_qt code for Qt 6 types
-
----
-
-### 5. QML/QtQuick Metatype System Changes
-
-**Issue**: Qt 6 completely rewrote the metatype registration system
-
-```cpp
-error: 'QMetaTypeInterfaceWrapper<QJSValue>::metaType' is not a member of 'QMetaTypeInterfaceWrapper<QJSValue>'
-error: 'QMetaTypeInterfaceWrapper<QQmlListReference>::metaType' is not a member...
-```
-
-**Cause**: QtWebDriver's Quick2 extension uses Qt 5 metatype API  
-**Impact**: Would require rewriting Qt Quick integration for Qt 6
-
----
-
-## What We Successfully Created
-
-Despite the blocking issues, we made significant progress:
-
-### 1. Qt 6 Compatible Test Application
-**File**: `tests/test_qt_app.cpp`
-- ✅ Qt 6 Widgets UI with interactive buttons
-- ✅ Counter, text input, and display widgets
-- ✅ Compiles and runs standalone (without QtWebDriver)
-- ✅ Proper Qt 6 signal/slot connections
-
-### 2. Minimal QtWebDriver Integration Header
-**File**: `tests/wd_core_only.h`
-- ✅ Stripped down version of `Headers.h`
-- ✅ Only includes widgets support (no QML/Quick)
-- ✅ Uses correct API calls (`Server::GetInstance()`, `Configure(cmd_line)`)
-- ✅ Fixed class names (`WidgetViewEnumeratorImpl` not `QWidget...`)
-- ❌ Still can't compile due to time.h conflicts
-
-### 3. Build System Understanding
-**File**: `tests/build_test_app.sh`
-- ✅ Identified required static libraries:
-  - `libWebDriver_core.a` (3MB)
-  - `libWebDriver_extension_qt_base.a` (730KB)
-  - `libchromium_base.a` (1.8MB)
-  - `libtest_widgets.a` (536KB)
-- ✅ Correct include paths for QtWebDriver
-- ✅ Proper defines: `-DOS_POSIX`, `-DOS_LINUX`, `-DQT_NO_QML`
-- ❌ Can't link due to compilation failures
-
----
-
-## Compilation Error Summary
-
-**Final error count**: 10 hard errors (all time.h related)
-
-```
-/usr/include/c++/11/ctime:64:11: error: 'clock' has not been declared in '::'
-/usr/include/c++/11/ctime:65:11: error: 'difftime' has not been declared in '::'
-/usr/include/c++/11/ctime:66:11: error: 'mktime' has not been declared in '::'
-/usr/include/c++/11/ctime:67:11: error: 'time' has not been declared in '::'
-/usr/include/c++/11/ctime:68:11: error: 'asctime' has not been declared in '::'
-/usr/include/c++/11/ctime:69:11: error: 'ctime' has not been declared in '::'
-/usr/include/c++/11/ctime:70:11: error: 'gmtime' has not been declared in '::'
-/usr/include/c++/11/ctime:71:11: error: 'localtime' has not been declared in '::'
-/usr/include/c++/11/ctime:72:11: error: 'strftime' has not been declared in '::'
-/usr/include/c++/11/ctime:80:11: error: 'timespec_get' has not been declared in '::'
-```
-
-**These errors are insurmountable** without modifying QtWebDriver's `inc/base/time.h` and related Chromium base code.
-
----
-
-## Why This Matters
-
-### QtWebDriver's Chromium Base Assumptions
-QtWebDriver was designed when:
-- Qt 4/5 didn't automatically include `<chrono>` in core headers
-- C++11 didn't have as strict template requirements
-- The Chromium base library worked alongside Qt headers without conflicts
-
-### Qt 6's Breaking Changes
-Qt 6 introduced:
-- Mandatory C++17 (with stricter template deduction)
-- Automatic `<chrono>` inclusion in timing headers
-- New metatype system for QML/Quick
-- 64-bit `qsizetype` throughout the API
-
-**These changes are fundamentally incompatible** with QtWebDriver's current implementation.
-
----
-
-## Required Changes for Qt 6 Support
-
-To make the embedded approach (Option 1) work with Qt 6, QtWebDriver would need:
-
-### Core Changes (High Priority)
-1. **Fix base/time.h**:
-   - Ensure time functions are declared before `<ctime>` tries to import them
-   - Possibly move to C++ `<chrono>` instead of C time functions
-   - Add proper namespacing to avoid conflicts
-
-2. **Upgrade to C++17**:
-   - Replace `typeof` with `decltype` or `auto`
-   - Update all build scripts from `-std=c++11` to `-std=c++17`
-   - Fix template deduction issues
-
-3. **Update extension_qt for Qt 6**:
-   - Port metatype registration to Qt 6 API
-   - Handle `qsizetype` vs `int` type conflicts
-   - Update QML/Quick2 extensions for Qt 6 modules
-
-### Optional Improvements
-4. **Separate base library**:
-   - Consider removing Chromium base dependency
-   - Use Qt's own base classes where possible
-   - Would simplify Qt 6 integration significantly
-
----
-
-## Recommended Path Forward
-
-### Option A: Fix QtWebDriver Core (High Effort)
-**Effort**: 2-4 weeks  
-**Scope**: Modify QtWebDriver's Chromium base for Qt 6
-
-**Steps**:
-1. Create Qt 6 compatibility branch
-2. Fix `inc/base/time.h` include ordering
-3. Port to C++17 standard
-4. Update extension_qt for Qt 6 API
-5. Test across platforms
-6. Submit PR to upstream
-
-**Risk**: May require extensive testing and validation
-
-### Option B: Try Registration Approach (Low Effort)
-**Effort**: 1-2 days  
-**Scope**: Try Wiki Option 2 (register widget class)
-
-**Steps**:
-1. Don't modify test application
-2. Register `TestWindow` class in QtWebDriver build
-3. Let WebDriver launch the application
-4. Test if this avoids the time.h conflicts
-
-**Risk**: May have same Qt 6 issues if WebDriver still uses Chromium base
-
-### Option C: Run WebDriver Separately (Immediate)
-**Effort**: Already working  
-**Scope**: Use existing separate process approach
-
-**Current Status**: ✅ **Already functional**
-- Run WebDriver server in separate process
-- Run Qt app in another process
-- Connect via HTTP/WebSocket
-- No code changes to app needed
-
-**Limitation**: Requires two processes, but avoids all Qt 6 conflicts
-
----
-
-## Finding Elements (Locators)
+### 4.1 Finding elements
 
 The W3C specification only knows the strategies `css selector`, `link text`, `partial link text`,
 `tag name` and `xpath`. Selenium 4 clients therefore turn `By.id`, `By.name` and `By.className` into CSS
@@ -312,56 +123,31 @@ How the views resolve the converted locators:
 Unsupported locators and selectors fail with `invalid selector` (HTTP 400, JSON Wire status 32). An
 element that does not exist fails with `no such element` (HTTP 404, status 7).
 
----
+## 5. Choosing an approach
 
-## Files Created/Modified
+- **Embedded** (this document): one process, direct access to the application's widgets and QML items.
+  Works with Qt 6.
+- **Separate process**: `WebDriver_noWebkit` (built into `out/cmake/bin`) is a stand-alone WebDriver
+  server executable. Starting it and answering `/status` was verified; driving an application through it
+  was not.
+- **Class registration** (wiki, "Option 2"): register your widget class and let QtWebDriver create it.
+  With the registration functions of the libraries (`RegisterWidgetExtension()`,
+  `RegisterQuick2Extension()`, `ViewCreator::RegisterViewClass<T>()`) this is a few lines in `main()`;
+  it was not tested separately.
 
-### New Files
-- `tests/test_qt_app.cpp` - Qt 6 test application with UI
-- `tests/build_test_app.sh` - Build script with QtWebDriver linking
-- `tests/run_test_app.sh` - Run script for embedded mode
-- `tests/wd_core_only.h` - Minimal Qt 6 integration header
-- `tests/Headers_Qt6_Minimal.h` - Earlier attempt (obsolete)
-- `tests/QT6_INTEGRATION_FINDINGS.md` - This document
+## 6. Qt 6 porting status
 
-### Modified Files
-None (standalone app compiles without modifications)
+| Topic | Status |
+|---|---|
+| C++ standard | CMake and gyp builds use `gnu++17`. Qt 6 requires at least C++17. |
+| `typeof` | Used only in the `HANDLE_EINTR` macro (`inc/base/eintr_wrapper.h`), which `logging.cc`, `file_util_posix.cc`, `platform_file_posix.cc`, `debugger_posix.cc` and `file_stream_posix.cc` use. Fine with `gnu++17`; with strict `-std=c++17` those files fail (`'typeof' was not declared`). Either use `gnu++17` or add `-Dtypeof=__typeof__`. |
+| `qsizetype` / template deduction (`qMax(int, qsizetype)` in Qt headers) | Qt 6 uses 64-bit `qsizetype` where Qt 5 used `int`. The Qt specific code (`src/webdriver/extension_qt`) has `QT_VERSION >= 6` branches and compiles with Qt 6.8.8 and 6.12.0 without errors or `-fpermissive`. The error seen with Qt 6.8.2 could not be reproduced. |
+| QML/Quick metatypes (`QMetaTypeInterfaceWrapper<QJSValue>`, `QQmlListReference`) | The Quick extension uses the Qt 6 `QMetaType` API (e.g. `qml_view_util.cc`) and builds with Qt 6.8.8 and 6.12.0. A translation unit that includes the complete `src/Test/Headers.h` with Quick enabled compiles without errors. The Quick extension was only compiled, not exercised at run time. |
+| QtWebKit | Does not exist in Qt 6, keep `WD_CONFIG_WEBKIT` off. |
 
----
+## 7. Possible follow-ups
 
-## Conclusion
-
-**The embedded QtWebDriver approach (Wiki Option 1) is currently incompatible with Qt 6** due to fundamental conflicts between:
-- QtWebDriver's C++11 Chromium base library
-- Qt 6's C++17 requirements and automatic chrono includes
-
-The **time.h include ordering deadlock cannot be resolved** without modifying QtWebDriver's core `inc/base/time.h` implementation.
-
-**Recommended immediate action**: Use Option C (separate processes) which already works, or try Option B (registration approach) to see if it avoids the embedding conflicts.
-
-**Long-term solution**: QtWebDriver needs a Qt 6 compatibility update at the core level, including:
-- C++17 port
-- time.h conflict resolution  
-- Qt 6 metatype API updates
-- Template deduction fixes
-
----
-
-## Environment Details
-
-```
-Qt Version:         6.8.2
-Qt Path:           /opt/qt/6.8.2/gcc_64
-Compiler:          g++ 11 (Ubuntu 22.04)
-C++ Standard:      C++17 (required by Qt 6)
-QtWebDriver:       WD_1.X_dev branch
-Build System:      gyp → static libraries
-Test Platform:     Dev container (Ubuntu 22.04.5 LTS)
-```
-
-## Contact
-
-For questions about these findings:
-- See conversation history in this session
-- Reference this document when discussing Qt 6 integration
-- Consider upstream QtWebDriver issue/PR for Qt 6 support
+- Replace `typeof` by `__typeof__` in `inc/base/eintr_wrapper.h`; applications could then use strict
+  `-std=c++17`.
+- Test the Quick extension at run time with Qt 6.
+- Longer term: the dependency on the Chromium base copy could be reduced by using Qt classes where possible.

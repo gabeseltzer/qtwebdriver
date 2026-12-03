@@ -1,31 +1,29 @@
 #!/bin/bash
 
-# Start Qt Test Application with Embedded QtWebDriver
+# Starts the Qt test application with embedded QtWebDriver (built by build_test_app.sh).
+#
+# Environment variables (all optional):
+#   QT_PATH   Qt 5 installation prefix, only needed if the Qt libraries are not found by the
+#             run path stored in the executable
+#   OUT_DIR   directory the application was built into (default: <repo>/out/test_qt_app)
+#   QT_QPA_PLATFORM=offscreen   run without a display
+#
+# Arguments are passed to the application, e.g. --port=9517 --verbose
 
-QT_PATH=/opt/qt/6.8.2/gcc_64
-WD_ROOT=/workspaces/qtwebdriver
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+OUT_DIR="${OUT_DIR:-$(dirname "$SCRIPT_DIR")/out/test_qt_app}"
 
-echo "Starting Qt Test Application with Embedded QtWebDriver"
-echo "========================================================"
-
-# Check if binary exists
-if [ ! -f "./test_qt_app" ]; then
-    echo "Error: test_qt_app not found. Run ./build_test_app.sh first"
+if [ ! -x "$OUT_DIR/test_qt_app" ]; then
+    echo "Error: $OUT_DIR/test_qt_app not found. Run ./build_test_app.sh first"
     exit 1
 fi
 
-# Set library paths
-export LD_LIBRARY_PATH=$QT_PATH/lib:$WD_ROOT/out/desktop/release/Default:$LD_LIBRARY_PATH
+if [ -n "$QT_PATH" ]; then
+    export LD_LIBRARY_PATH="$QT_PATH/lib:$LD_LIBRARY_PATH"
+fi
 
-# Uncomment the next line to run in headless mode (no GUI window)
-# export QT_QPA_PLATFORM=offscreen
-
-echo ""
-echo "Starting application with embedded QtWebDriver..."
-echo "WebDriver will listen on port 9517 (configurable with --port=XXXX)"
+echo "Starting application with embedded QtWebDriver"
+echo "WebDriver listens on port 9517 by default (--port=XXXX to change it)"
 echo "Press Ctrl+C to stop"
-echo ""
 
-# Run the application with embedded WebDriver
-# You can pass QtWebDriver arguments like --port=9517, --verbose, etc.
-./test_qt_app --port=9517 --verbose
+exec "$OUT_DIR/test_qt_app" --port=9517 --verbose "$@"

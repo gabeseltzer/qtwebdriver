@@ -101,12 +101,10 @@ Embed QtWebDriver directly into your Qt 6 application following the [QtWebDriver
 
 2. Include QtWebDriver headers in your application:
    ```cpp
-   // Include ALL Qt headers FIRST
    #include <QApplication>
    #include <QMainWindow>
    // ... other Qt headers
-   
-   // THEN include QtWebDriver headers
+
    #include "wd_core_only.h"
    ```
 
@@ -137,7 +135,7 @@ Embed QtWebDriver directly into your Qt 6 application following the [QtWebDriver
    ./qt6_test_app_embedded --port=9517
    ```
 
-**Note:** With C++17 enabled in the build system, the header conflicts mentioned in earlier findings are mitigated. However, if you encounter build issues, see `tests/QT6_INTEGRATION_FINDINGS.md` for details.
+**Note:** Put only `<repo>/inc` and `<repo>/src/webdriver` on the include path, never `<repo>/inc/base` (its `time.h` shadows the system header). See `tests/QT6_INTEGRATION_FINDINGS.md` for the compiler flags and details.
 
 ### Option 2: Separate Process (Alternative)
 
@@ -167,17 +165,14 @@ QtWebKit is not available in Qt 6. Set `WD_CONFIG_WEBKIT: '0'` in your configura
 
 ### Embedding Considerations
 
-The Qt 6 test application (`qt6_test_app.cpp`) demonstrates the embedded approach following the wiki instructions. With C++17 enabled (`-std=gnu++17` in `wd_build_options.gypi`), many of the header conflicts are resolved.
+The Qt 6 test application (`qt6_test_app.cpp`) demonstrates the embedded approach following the wiki instructions.
 
 **Build requirements for embedding:**
 - QtWebDriver must be built first with Qt 6 support
 - Use the provided `build_qt6_app_embedded.sh` script
 - Link against: `libWebDriver_core.a`, `libWebDriver_extension_qt_base.a`, `libchromium_base.a`
 
-If you encounter compilation issues, you may need to:
-- Ensure Qt headers are included before QtWebDriver headers
-- Use the workarounds documented in `tests/QT6_INTEGRATION_FINDINGS.md`
-- Or fall back to the separate process approach (Option 2)
+If you encounter compilation issues, check the include path and compiler flags described in `tests/QT6_INTEGRATION_FINDINGS.md`, or fall back to the separate process approach (Option 2).
 
 ## Compatibility Notes
 

@@ -82,19 +82,12 @@ All files use runtime version checks:
 QtWebKit is not available in Qt 6. Configuration must set `WD_CONFIG_WEBKIT: '0'`.
 
 ### Embedding QtWebDriver
-Direct embedding of QtWebDriver into Qt 6 applications is **not recommended** due to header conflicts between:
-- QtWebDriver's Chromium base library
-- Qt 6's automatic inclusion of `<chrono>` headers requiring C++17
+QtWebDriver can be embedded into Qt 6 applications. Do not put `inc/base` on the include path (its `time.h` shadows the system header); see `tests/QT6_INTEGRATION_FINDINGS.md` for the required compiler flags.
 
-See `tests/QT6_INTEGRATION_FINDINGS.md` for technical details on these issues.
-
-### Recommended Usage Pattern
-**Separate Process Approach** (Recommended):
+### Alternative: Separate Process
 1. Run QtWebDriver server in one process
 2. Run Qt 6 application in another process
 3. Connect via WebDriver protocol
-
-This avoids all header conflicts and works reliably with Qt 6.
 
 ## Files Added/Modified
 

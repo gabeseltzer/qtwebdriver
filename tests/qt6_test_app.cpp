@@ -7,7 +7,7 @@
 **
 ****************************************************************************/
 
-// CRITICAL: Include ALL Qt headers FIRST, before any WebDriver headers!
+// Qt headers
 #include <QApplication>
 #include <QMainWindow>
 #include <QPushButton>
@@ -19,7 +19,7 @@
 #include <QGroupBox>
 #include <QFont>
 
-// NOW include QtWebDriver headers (after all Qt headers!)
+// QtWebDriver headers
 #include "wd_core_only.h"
 
 class TestWindow : public QMainWindow {

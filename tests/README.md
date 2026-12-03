@@ -154,9 +154,9 @@ See [QT6_SUPPORT.md](../QT6_SUPPORT.md) for more details on Qt 6 support and emb
 
 ---
 
-### Legacy Qt Test Application (`test_qt_app.cpp`)
+### Qt 5 Test Application (`test_qt_app.cpp`)
 
-Older Qt test application with embedding support (for Qt 4/5):
+Qt 5 test application with embedded QtWebDriver:
 - **Simple Buttons**: Say Hello, Say Goodbye, Clear Message
 - **Counter**: Increment, Decrement, Reset with display
 - **Text Input**: Line edit with submit button
@@ -182,9 +182,11 @@ cd tests
 ./build_qt6_app.sh
 ```
 
-**For the test application used by the Python tests (`test_qt_app.cpp`):**
+**For Qt 5 (`test_qt_app.cpp`):**
 ```bash
-# Libraries from out/cmake/libs (see QT6_INTEGRATION_FINDINGS.md), Qt from qmake6 in PATH or QT_PATH
+# Libraries built with Qt 5 in out/cmake/libs:
+#   cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 5 prefix> -DWD_QT_VERSION=5 -DWD_CONFIG_QUICK=OFF && cmake --build out/cmake -j
+# Qt 5 is taken from qmake-qt5/qmake5/qmake in PATH, or from QT_PATH
 cd tests
 ./build_test_app.sh
 ```

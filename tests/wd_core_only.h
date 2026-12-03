@@ -1,24 +1,15 @@
 /****************************************************************************
 **
-** QtWebDriver Core Headers Only (NO Qt includes!)
-** Must be included AFTER all Qt headers
+** Minimal QtWebDriver setup for Qt 6 Widgets applications (no QML/Quick).
+** Registers the widget view classes manually, see Headers_Qt6_Minimal.h for
+** the shorter variant that uses the registration functions of the libraries.
 **
 ****************************************************************************/
 
 #ifndef WD_CORE_ONLY_H
 #define WD_CORE_ONLY_H
 
-// IMPORTANT: Include all your Qt headers BEFORE including this file!
-
 #include <iostream>
-
-// Workaround for time.h conflicts between chromium base and std library
-// Chromium base redefines some time functions that conflict with C++ <ctime>
-#if defined(__has_include)
-#if __has_include(<bits/types/time_t.h>)
-#include <bits/types/time_t.h>
-#endif
-#endif
 
 // WebDriver base headers (chromium base)
 #include "base/at_exit.h"

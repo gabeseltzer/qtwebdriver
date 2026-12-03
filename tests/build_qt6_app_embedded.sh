@@ -10,7 +10,9 @@ set -e
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
-WD_BUILD="$REPO_ROOT/out/desktop/release/Default"
+# Directory with the QtWebDriver static libraries, can be overridden from the environment
+# (e.g. WD_BUILD=<cmake build dir>/libs).
+WD_BUILD="${WD_BUILD:-$REPO_ROOT/out/desktop/release/Default}"
 
 echo "================================================"
 echo "Qt 6 Test Application with Embedded QtWebDriver"
@@ -104,27 +106,20 @@ echo ""
 
 # Compile with QtWebDriver support
 echo "Compiling with QtWebDriver embedded..."
-g++ -std=c++17 -fPIC \
-    -Dtypeof=__typeof__ \
-    -D_GLIBCXX_USE_C99_STDINT_TR1 \
-    -Wno-error \
-    -fpermissive \
+# Only <repo>/inc and <repo>/src/webdriver go onto the include path. Do not add
+# <repo>/inc/base (or other subdirectories of inc): it contains a time.h that would
+# shadow the system <time.h> and break <ctime> (and with it Qt's <chrono>).
+# gnu++17 (not c++17) is needed because the Chromium base code uses typeof.
+g++ -std=gnu++17 -fPIC \
     -DOS_POSIX \
-    -DOS_LINUX \
-    -DWD_ENABLE_WEB_VIEW=0 \
-    -DQT_NO_SAMPLES \
-    -DQT_NO_QML \
+    -DQT_NO_OPENGL \
+    -D__STDC_FORMAT_MACROS \
     -I"$QT_INSTALL_HEADERS" \
     -I"$QT_INSTALL_HEADERS/QtCore" \
     -I"$QT_INSTALL_HEADERS/QtGui" \
     -I"$QT_INSTALL_HEADERS/QtWidgets" \
     -I"$QT_INSTALL_HEADERS/QtNetwork" \
-    -I"$QT_INSTALL_HEADERS/QtConcurrent" \
     -I"$REPO_ROOT/inc" \
-    -I"$REPO_ROOT/inc/base" \
-    -I"$REPO_ROOT/inc/commands" \
-    -I"$REPO_ROOT/inc/extension_qt" \
-    -I"$REPO_ROOT/inc/build" \
     -I"$REPO_ROOT/src/webdriver" \
     qt6_test_app.cpp \
     -o qt6_test_app_embedded \
