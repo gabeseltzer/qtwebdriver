@@ -4,8 +4,7 @@
 # For Qt 6 use build_qt6_app_embedded.sh (qt6_test_app.cpp).
 #
 # Prerequisite: the QtWebDriver static libraries, built with the same Qt 5, e.g.
-#   cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 5 prefix> -DWD_QT_VERSION=5 \
-#         -DWD_CONFIG_QUICK=OFF   (the Quick extension does not build with Qt 5 yet)
+#   cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 5 prefix> -DWD_QT_VERSION=5
 #   cmake --build out/cmake -j
 #
 # Environment variables (all optional):

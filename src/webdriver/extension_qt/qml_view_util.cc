@@ -268,9 +268,15 @@ void QQmlXmlSerializer::addWidget(QQuickItem* item) {
                 // QML IconLabel (parent or ancestor of MnemonicLabel): fontInfo: item has no JS engine
                 // and returns a QJSValue which then is packed into a QVariant. Calling toString() always returns an empty string,
                 // independently whether QJSValue contains actual content or not.
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
                 const QMetaType type = property.metaType();
                 const bool stringifiable = type == QMetaType::fromType<QVariant>()
                     || QMetaType::canConvert(type, QMetaType::fromType<QString>());
+#else
+                // QMetaProperty::metaType() and QMetaType::canConvert() do not exist in Qt 5,
+                // which also does not have the problem described above.
+                const bool stringifiable = true;
+#endif
                 writer_.writeAttribute(property.name(), stringifiable ? property.read(item).toString() : QString());
                 writtenAttributes.append(property.name());
             }

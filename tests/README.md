@@ -185,7 +185,7 @@ cd tests
 **For Qt 5 (`test_qt_app.cpp`):**
 ```bash
 # Libraries built with Qt 5 in out/cmake/libs:
-#   cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 5 prefix> -DWD_QT_VERSION=5 -DWD_CONFIG_QUICK=OFF && cmake --build out/cmake -j
+#   cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 5 prefix> -DWD_QT_VERSION=5 && cmake --build out/cmake -j
 # Qt 5 is taken from qmake-qt5/qmake5/qmake in PATH, or from QT_PATH
 cd tests
 ./build_test_app.sh
