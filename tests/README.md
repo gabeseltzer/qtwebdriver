@@ -86,6 +86,18 @@ source .venv/bin/activate
 python tests/test_qt_widgets.py
 ```
 
+#### `test_qt_quick.py`
+Test script for the Qt Quick (QML) test application `qt_quick_test_app`, with assertions. Tests the window,
+buttons, counter, text input, element properties, element lookups (`By.ID` = `objectName`, `By.CLASS_NAME` /
+`By.TAG_NAME` = QML type, XPath) and the lookup errors. Works with Qt 5 and Qt 6. The server URL can be
+set with `WD_URL` (default `http://localhost:9517`).
+
+**Run:**
+```bash
+# Start qt_quick_test_app first (see the Qt Quick Test Application section)
+python tests/test_qt_quick.py     # or: pytest tests/test_qt_quick.py
+```
+
 #### `test_ui_buttons.py`
 Test script for web-based UI (requires QtWebEngine). Tests:
 - Button clicks
@@ -161,6 +173,29 @@ Qt 5 test application with embedded QtWebDriver:
 - **Counter**: Increment, Decrement, Reset with display
 - **Text Input**: Line edit with submit button
 - **Result Display**: Shows action results
+
+### Qt Quick Test Application (`qt_quick_test_app/`)
+
+Qt Quick (QML) test application with embedded QtWebDriver, for Qt 5 and Qt 6, with the same
+elements as the widgets applications (all with an `objectName`, the names are the same):
+- **Simple Buttons**: Say Hello, Say Goodbye, Clear Message
+- **Counter**: Increment, Decrement, Reset with display
+- **Text Input**: Text input with submit button
+- **Result Display**: Shows action results
+
+The user interface is `main.qml` (with the types `TestButton` and `TestGroupBox`) and is built from plain
+`QtQuick` items. `qt_quick_test_app.cpp` registers the Quick extension and starts the server. The build
+script finds Qt via `qmake6`, `qmake-qt5`, `qmake5` or `qmake` in PATH, or from `QT_PATH`; the libraries
+in `out/cmake/libs` must be built with the same Qt:
+```bash
+cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt prefix> && cmake --build out/cmake -j
+cd tests
+./build_quick_test_app.sh                                  # creates out/qt_quick_test_app/
+../out/qt_quick_test_app/qt_quick_test_app --port=9517   # server and application
+python test_qt_quick.py
+```
+Without a display use `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software`. The window title is
+`QtWebDriver Quick Test Application`.
 
 ### Building the Qt App
 

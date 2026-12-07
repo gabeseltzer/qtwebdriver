@@ -78,6 +78,11 @@ QT_QPA_PLATFORM=offscreen tests/qt6_widgets_test_app_embedded --port=9517   # wi
 `WD_BUILD` is the library directory (default `out/desktop/release/Default` of the gyp build).
 The script and `tests/build_test_app.sh` show a plain `g++` command line.
 
+`tests/qt_quick_test_app/` is the same application in QML for Qt 5 and Qt 6, built with
+`tests/build_quick_test_app.sh` (needs libraries with the Quick extension) and tested with
+`tests/test_qt_quick.py`: window, clicks, counter, text input and lookups by `objectName` (`#id`),
+QML type name and XPath work with Qt 5.15.19 and 6.12.0.
+
 Verified with Selenium 4.54:
 
 - Session creation, window handles, timeouts, `/status`.
@@ -142,12 +147,11 @@ element that does not exist fails with `no such element` (HTTP 404, status 7).
 | C++ standard | CMake and gyp builds use `gnu++17`. Qt 6 requires at least C++17. |
 | `typeof` | Used only in the `HANDLE_EINTR` macro (`inc/base/eintr_wrapper.h`), which `logging.cc`, `file_util_posix.cc`, `platform_file_posix.cc`, `debugger_posix.cc` and `file_stream_posix.cc` use. Fine with `gnu++17`; with strict `-std=c++17` those files fail (`'typeof' was not declared`). Either use `gnu++17` or add `-Dtypeof=__typeof__`. |
 | `qsizetype` / template deduction (`qMax(int, qsizetype)` in Qt headers) | Qt 6 uses 64-bit `qsizetype` where Qt 5 used `int`. The Qt specific code (`src/webdriver/extension_qt`) has `QT_VERSION >= 6` branches and compiles with Qt 6.8.8 and 6.12.0 without errors or `-fpermissive`. The error seen with Qt 6.8.2 could not be reproduced. |
-| QML/Quick metatypes (`QMetaTypeInterfaceWrapper<QJSValue>`, `QQmlListReference`) | The Quick extension uses the Qt 6 `QMetaType` API (e.g. `qml_view_util.cc`) and builds with Qt 6.8.8 and 6.12.0. A translation unit that includes the complete `src/Test/Headers.h` with Quick enabled compiles without errors. The Quick extension was only compiled, not exercised at run time. |
+| QML/Quick metatypes (`QMetaTypeInterfaceWrapper<QJSValue>`, `QQmlListReference`) | The Quick extension uses the Qt 6 `QMetaType` API (e.g. `qml_view_util.cc`) and builds with Qt 6.8.8 and 6.12.0. A translation unit that includes the complete `src/Test/Headers.h` with Quick enabled compiles without errors. The Quick extension runs with Qt 5.15.19 and 6.12.0: `tests/test_qt_quick.py` drives a QML application (clicks, text input, lookups). |
 | QtWebKit | Does not exist in Qt 6, keep `WD_CONFIG_WEBKIT` off. |
 
 ## 7. Possible follow-ups
 
 - Replace `typeof` by `__typeof__` in `inc/base/eintr_wrapper.h`; applications could then use strict
   `-std=c++17`.
-- Test the Quick extension at run time with Qt 6.
 - Longer term: the dependency on the Chromium base copy could be reduced by using Qt classes where possible.
