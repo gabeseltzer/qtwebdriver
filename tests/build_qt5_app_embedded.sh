@@ -104,4 +104,4 @@ g++ -std=gnu++17 -fPIC \
     -Wl,-rpath,"$QT_LIBS"
 
 echo "Build successful! Binary: $OUT_DIR/qt5_widgets_test_app"
-echo "To run: $SCRIPT_DIR/run_test_app.sh (or $OUT_DIR/qt5_widgets_test_app --port=9517)"
+echo "To run: $OUT_DIR/qt5_widgets_test_app --port=9517"

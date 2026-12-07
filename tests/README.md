@@ -226,16 +226,9 @@ This creates `out/qt5_widgets_test_app/qt5_widgets_test_app`.
 
 ### Running with QtWebDriver
 
-Option 1 - Manual (the WebDriver server runs inside the application):
+The WebDriver server runs inside the application:
 ```bash
-LD_LIBRARY_PATH=<Qt prefix>/lib QT_QPA_PLATFORM=offscreen \
-./out/qt5_widgets_test_app/qt5_widgets_test_app --port=9517
-```
-
-Option 2 - Using script:
-```bash
-cd tests
-./run_test_app.sh
+QT_QPA_PLATFORM=offscreen ./out/qt5_widgets_test_app/qt5_widgets_test_app --port=9517   # offscreen: no display
 ```
 
 ## Prerequisites
