@@ -1,18 +1,15 @@
 /****************************************************************************
 **
-** The window of the Qt 6 widgets test application: buttons, a counter, a text
-*input and a result
-** label. Every widget has an objectName, which is what the WebDriver tests look
-*for.
+** The window of the Qt 5/6 widgets test applications: buttons, a counter, a text input and a
+** result label. Every widget has an objectName, which is what the WebDriver tests look for.
 **
-** Used by qt6_widgets_test_app.cpp (with and without embedded QtWebDriver) and
-*by
-** qt6_widgets_test_server.cpp (QtWebDriver creates the window itself).
+** Used by qt5_widgets_test_app.cpp, qt6_widgets_test_app.cpp and qt6_widgets_test_server.cpp
+** (where QtWebDriver creates the window itself).
 **
 ****************************************************************************/
 
-#ifndef QT6_WIDGETS_TEST_WINDOW_H
-#define QT6_WIDGETS_TEST_WINDOW_H
+#ifndef QT_WIDGETS_TEST_WINDOW_H
+#define QT_WIDGETS_TEST_WINDOW_H
 
 #include <QFont>
 #include <QGroupBox>
@@ -24,12 +21,15 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
+// "QtWebDriver Qt 5 Test Application" or "QtWebDriver Qt 6 Test Application"
+#define TEST_WINDOW_TITLE "QtWebDriver Qt " QT_STRINGIFY(QT_VERSION_MAJOR) " Test Application"
+
 class TestWindow : public QMainWindow {
   Q_OBJECT
 
 public:
   TestWindow(QWidget *parent = nullptr) : QMainWindow(parent) {
-    setWindowTitle("QtWebDriver Qt 6 Test Application");
+    setWindowTitle(TEST_WINDOW_TITLE);
     setMinimumSize(600, 500);
 
     // Central widget
@@ -41,7 +41,7 @@ public:
     mainLayout->setContentsMargins(20, 20, 20, 20);
 
     // Title
-    QLabel *titleLabel = new QLabel("QtWebDriver Qt 6 Test Application", this);
+    QLabel *titleLabel = new QLabel(TEST_WINDOW_TITLE, this);
     QFont titleFont = titleLabel->font();
     titleFont.setPointSize(18);
     titleFont.setBold(true);
@@ -149,7 +149,7 @@ public:
 
 private slots:
   void onHelloClicked() {
-    resultLabel->setText("Hello from Qt 6 QtWebDriver!");
+    resultLabel->setText("Hello from Qt " QT_STRINGIFY(QT_VERSION_MAJOR) " QtWebDriver!");
   }
 
   void onGoodbyeClicked() { resultLabel->setText("Goodbye!"); }
@@ -197,4 +197,4 @@ private:
   int counter;
 };
 
-#endif // QT6_WIDGETS_TEST_WINDOW_H
+#endif // QT_WIDGETS_TEST_WINDOW_H

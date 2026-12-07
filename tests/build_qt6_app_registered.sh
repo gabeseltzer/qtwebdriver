@@ -55,7 +55,7 @@ done
 mkdir -p "$OUT_DIR"
 
 # The moc file of the window class is generated into OUT_DIR, not next to the source
-"$MOC" "$SCRIPT_DIR/qt6_widgets_test_window.h" -o "$OUT_DIR/moc_qt6_widgets_test_window.cpp"
+"$MOC" "$SCRIPT_DIR/qt_widgets_test_window.h" -o "$OUT_DIR/moc_qt_widgets_test_window.cpp"
 
 # Only <repo>/inc and <repo>/src/webdriver go onto the include path, see build_qt6_app_embedded.sh
 echo "Compiling..."
@@ -72,7 +72,7 @@ g++ -std=gnu++17 -fPIC \
     -I"$WD_ROOT/src/webdriver" \
     -I"$SCRIPT_DIR" \
     "$SCRIPT_DIR/qt6_widgets_test_server.cpp" \
-    "$OUT_DIR/moc_qt6_widgets_test_window.cpp" \
+    "$OUT_DIR/moc_qt_widgets_test_window.cpp" \
     -o "$OUT_DIR/qt6_widgets_test_server" \
     -L"$QT_LIBS" \
     "$WD_BUILD/libWebDriver_extension_qt_base.a" \

@@ -66,8 +66,9 @@ The server accepts the usual switches, e.g. `--port=9517 --verbose`.
 ## 4. Test application
 
 `tests/qt6_widgets_test_app.cpp` is a widgets application with buttons, a counter and a text field; every
-widget has an `objectName`. (`tests/qt_widgets_test_app.cpp` is the same application for Qt 5, built with
-`tests/build_test_app.sh`.)
+widget has an `objectName`. The window class is `tests/qt_widgets_test_window.h`, shared with
+`tests/qt5_widgets_test_app.cpp` (the same application for Qt 5, built with
+`tests/build_qt5_app_embedded.sh`); the window title is `QtWebDriver Qt <5|6> Test Application`.
 
 ```bash
 export PATH=/opt/Qt/6.12.0/gcc_64/bin:$PATH      # qmake6 is used to find Qt
@@ -76,7 +77,7 @@ QT_QPA_PLATFORM=offscreen tests/qt6_widgets_test_app_embedded --port=9517   # wi
 ```
 
 `WD_BUILD` is the library directory (default `out/desktop/release/Default` of the gyp build).
-The script and `tests/build_test_app.sh` show a plain `g++` command line.
+The script and `tests/build_qt5_app_embedded.sh` show a plain `g++` command line.
 
 `tests/qt_quick_test_app/` is the same application in QML for Qt 5 and Qt 6, built with
 `tests/build_quick_test_app.sh` (needs libraries with the Quick extension) and tested with
@@ -137,7 +138,7 @@ element that does not exist fails with `no such element` (HTTP 404, status 7).
   modified, but the class must be registered in a WebDriver build
   (`ViewCreator::RegisterViewClass<T>()`, see `src/Test/main.cc`). `tests/qt6_widgets_test_server.cpp`
   does this in a few lines with the registration functions of the libraries: it registers `TestWindow`
-  (`tests/qt6_widgets_test_window.h`, the window of the widgets test application) and starts the server,
+  (`tests/qt_widgets_test_window.h`, the window of the widgets test application) and starts the server,
   but does not open any window. Build it with `tests/build_qt6_app_registered.sh`; a session then
   starts with an empty `QWidget`, and `driver.get("qtwidget://TestWindow")` makes the server create the
   window (title, clicks, counter, text input and lookups work, `tests/test_qt_widgets_created.py`).

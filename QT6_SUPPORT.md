@@ -137,7 +137,7 @@ create it with `driver.get("qtwidget://MyWidget")`. The application code is not 
 lifecycle is controlled by WebDriver.
 
 Example: `tests/qt6_widgets_test_server.cpp` registers the test window `TestWindow`
-(`tests/qt6_widgets_test_window.h`), built with `tests/build_qt6_app_registered.sh` and tested with
+(`tests/qt_widgets_test_window.h`), built with `tests/build_qt6_app_registered.sh` and tested with
 `tests/test_qt_widgets_created.py`. See `tests/QT6_INTEGRATION_FINDINGS.md`.
 
 ## Known Limitations

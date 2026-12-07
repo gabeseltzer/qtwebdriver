@@ -3,7 +3,7 @@
 Test the element locators that WebDriver clients generate (Python, Java, C#, JSON Wire).
 
 Needs the Qt test application with embedded QtWebDriver running on port 9517
-(qt_widgets_test_app or qt6_widgets_test_app); the session attaches to its window by title.
+(qt5_widgets_test_app or qt6_widgets_test_app); the session attaches to its window by title.
 Set WD_TEST_WINDOW_TITLE if the window has another title.
 """
 

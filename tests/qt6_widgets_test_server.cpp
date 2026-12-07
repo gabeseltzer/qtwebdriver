@@ -3,7 +3,7 @@
 ** QtWebDriver server that creates the Qt 6 widgets test window itself
 ** (wiki "Option 2: WebDriver creates the application").
 **
-** The application class TestWindow (qt6_widgets_test_window.h) is not modified and is not started
+** The application class TestWindow (qt_widgets_test_window.h) is not modified and is not started
 ** by this program. It is registered as a view class, and a client makes the server create it with
 **   driver.get("qtwidget://TestWindow")
 **
@@ -18,7 +18,7 @@
 #include "webdriver_server.h"
 #include "extension_qt/q_extension_setup.h"
 
-#include "qt6_widgets_test_window.h"
+#include "qt_widgets_test_window.h"
 
 int main(int argc, char *argv[]) {
     base::AtExitManager exit;

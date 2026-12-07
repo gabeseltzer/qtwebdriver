@@ -10,7 +10,7 @@
 // Qt headers
 #include <QApplication>
 
-#include "qt6_widgets_test_window.h"
+#include "qt_widgets_test_window.h"
 
 // QtWebDriver headers
 #include "wd_core_only.h"

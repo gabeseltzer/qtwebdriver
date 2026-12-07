@@ -178,7 +178,7 @@ if __name__ == "__main__":
     logger.info("QtWebDriver Qt Widgets Test Application")
     logger.info("=" * 80)
     logger.info("This test requires:")
-    logger.info("1. The qt_widgets_test_app Qt application to be running")
+    logger.info("1. The qt5_widgets_test_app Qt application to be running")
     logger.info("2. QtWebDriver to be running and connected to the Qt app")
     logger.info("=" * 80)
     

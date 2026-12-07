@@ -99,8 +99,8 @@ if [ -f "$QT_INSTALL_LIBEXECS/moc" ]; then
 else
     MOC=moc
 fi
-"$MOC" qt6_widgets_test_window.h -o "$MOC_DIR/moc_qt6_widgets_test_window.cpp"
-echo "  ✓ Generated moc_qt6_widgets_test_window.cpp"
+"$MOC" qt_widgets_test_window.h -o "$MOC_DIR/moc_qt_widgets_test_window.cpp"
+echo "  ✓ Generated moc_qt_widgets_test_window.cpp"
 echo ""
 
 # Compile with QtWebDriver support
@@ -121,7 +121,7 @@ g++ -std=gnu++17 -fPIC \
     -I"$REPO_ROOT/inc" \
     -I"$REPO_ROOT/src/webdriver" \
     qt6_widgets_test_app.cpp \
-    "$MOC_DIR/moc_qt6_widgets_test_window.cpp" \
+    "$MOC_DIR/moc_qt_widgets_test_window.cpp" \
     -o qt6_widgets_test_app_embedded \
     -L"$QT_INSTALL_LIBS" \
     -L"$WD_BUILD" \
