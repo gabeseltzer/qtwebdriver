@@ -138,13 +138,13 @@ element that does not exist fails with `no such element` (HTTP 404, status 7).
 - **Class registration** (wiki, "Option 2: WebDriver creates the application"): the WebDriver server
   creates your widget class itself (`driver.get("qtwidget://MyWidget")`), so the application code is not
   modified, but the class must be registered in a WebDriver build
-  (`ViewCreator::RegisterViewClass<T>()`, see `src/Test/main.cc`). `tests/qt6_widgets_test_server.cpp`
+  (`ViewCreator::RegisterViewClass<T>()`, see `src/Test/main.cc`). `tests/qt_widgets_test_server.cpp`
   does this in a few lines with the registration functions of the libraries: it registers `TestWindow`
   (`tests/qt_widgets_test_window.h`, the window of the widgets test application) and starts the server,
-  but does not open any window. Build it with `tests/build_qt6_app_registered.sh`; a session then
+  but does not open any window. Build it with `tests/build_qt6_app_registered.sh` (Qt 5: `build_qt5_app_registered.sh`); a session then
   starts with an empty `QWidget`, and `driver.get("qtwidget://TestWindow")` makes the server create the
   window (title, clicks, counter, text input and lookups work, `tests/test_qt_widgets_created.py`).
-  Verified with Qt 6.12.0. Deleting the session closes the window; an unknown class name fails with
+  Verified with Qt 6.12.0 and Qt 5.15.19. Deleting the session closes the window; an unknown class name fails with
   "cant load widget".
 
 ## 6. Qt 6 porting status

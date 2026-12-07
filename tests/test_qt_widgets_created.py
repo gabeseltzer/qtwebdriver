@@ -3,16 +3,19 @@
 Test QtWebDriver creating the application window itself (wiki "Option 2: WebDriver creates the
 application").
 
-Needs the server with the registered test window (tests/qt6_widgets_test_server.cpp, see
-build_qt6_app_registered.sh). The application class TestWindow is not started by the program: the client
-makes the server create it with driver.get("qtwidget://TestWindow"). The server URL can be changed with
-the environment variable WD_URL (default http://localhost:9517).
+Needs the server with the registered test window (tests/qt_widgets_test_server.cpp, see
+build_qt6_app_registered.sh and build_qt5_app_registered.sh). The application class TestWindow is not
+started by the program: the client makes the server create it with driver.get("qtwidget://TestWindow").
+The server URL can be changed with the environment variable WD_URL (default http://localhost:9517).
+The window title depends on the Qt version of the server: set WD_TEST_WINDOW_TITLE to
+"QtWebDriver Qt 5 Test Application" for the Qt 5 server (default: the Qt 6 title).
 
 Run with pytest or directly: python3 test_qt_widgets_created.py
 """
 
 import contextlib
 import os
+import re
 import sys
 
 from selenium import webdriver
@@ -21,7 +24,8 @@ from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.common.by import By
 
 WD_URL = os.environ.get("WD_URL", "http://localhost:9517")
-WINDOW_TITLE = "QtWebDriver Qt 6 Test Application"
+WINDOW_TITLE = os.environ.get("WD_TEST_WINDOW_TITLE", "QtWebDriver Qt 6 Test Application")
+QT_MAJOR = re.search(r"Qt (\d)", WINDOW_TITLE).group(1)
 WINDOW_URL = "qtwidget://TestWindow"
 
 
@@ -85,7 +89,7 @@ def test_unknown_class():
 def test_simple_buttons():
     with session() as driver:
         click(driver, "btn-hello")
-        assert result(driver) == "Hello from Qt 6 QtWebDriver!"
+        assert result(driver) == f"Hello from Qt {QT_MAJOR} QtWebDriver!"
 
         click(driver, "btn-goodbye")
         assert result(driver) == "Goodbye!"

@@ -1,6 +1,6 @@
 /****************************************************************************
 **
-** QtWebDriver server that creates the Qt 6 widgets test window itself
+** QtWebDriver server that creates the Qt 5/6 widgets test window itself
 ** (wiki "Option 2: WebDriver creates the application").
 **
 ** The application class TestWindow (qt_widgets_test_window.h) is not modified and is not started

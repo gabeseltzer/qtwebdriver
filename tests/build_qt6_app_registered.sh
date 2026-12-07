@@ -1,14 +1,16 @@
 #!/bin/bash
 
 # Builds the QtWebDriver server that creates the Qt 6 widgets test window itself
-# (qt6_widgets_test_server.cpp, wiki "Option 2: WebDriver creates the application").
+# (qt_widgets_test_server.cpp, wiki "Option 2: WebDriver creates the application").
+# For Qt 5 use build_qt5_app_registered.sh (same source).
 #
-# Prerequisite: the QtWebDriver static libraries built with the same Qt 6, e.g.
-#   cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 6 prefix>
+# Prerequisite: the QtWebDriver static libraries, built with the same Qt 6, e.g.
+#   cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 6 prefix> -DWD_QT_VERSION=6
 #   cmake --build out/cmake -j
 #
 # Environment variables (all optional):
-#   QT_PATH    Qt 6 installation prefix (default: taken from qmake6 in PATH)
+#   QT_PATH    Qt 6 installation prefix (default: the first Qt 6 qmake found in PATH:
+#              qmake6, qmake-qt6, qmake)
 #   WD_BUILD   directory with libWebDriver_core.a, libWebDriver_extension_qt_base.a and
 #              libchromium_base.a (default: <repo>/out/cmake/libs)
 #   OUT_DIR    where the executable is written (default: <repo>/out/qt6_widgets_test_server)
@@ -23,19 +25,30 @@ WD_ROOT="$(dirname "$SCRIPT_DIR")"
 WD_BUILD="${WD_BUILD:-$WD_ROOT/out/cmake/libs}"
 OUT_DIR="${OUT_DIR:-$WD_ROOT/out/qt6_widgets_test_server}"
 
+# Finds a working qmake of Qt 6
+QMAKE=""
 if [ -n "$QT_PATH" ]; then
-    QMAKE="$QT_PATH/bin/qmake"
-elif command -v qmake6 &> /dev/null; then
-    QMAKE="$(command -v qmake6)"
+    candidates="$QT_PATH/bin/qmake"
 else
-    echo "Error: set QT_PATH to the Qt 6 installation prefix or put qmake6 into PATH"
+    candidates="qmake6 qmake-qt6 qmake"
+fi
+for candidate in $candidates; do
+    if command -v "$candidate" &> /dev/null; then
+        version="$("$candidate" -query QT_VERSION 2>/dev/null || true)"
+        case "$version" in
+            6.*) QMAKE="$(command -v "$candidate")"; break ;;
+            "") ;;
+            *) echo "Skipping $candidate: Qt $version is not Qt 6" ;;
+        esac
+    fi
+done
+if [ -z "$QMAKE" ]; then
+    echo "Error: no Qt 6 qmake found. Set QT_PATH to the Qt 6 installation prefix"
+    echo "(for Qt 5 use build_qt5_app_registered.sh)"
     exit 1
 fi
-QT_VERSION="$("$QMAKE" -query QT_VERSION 2>/dev/null || true)"
-case "$QT_VERSION" in
-    6.*) ;;
-    *) echo "Error: $QMAKE is not a Qt 6 qmake (version '$QT_VERSION')"; exit 1 ;;
-esac
+
+QT_VERSION="$("$QMAKE" -query QT_VERSION)"
 QT_HEADERS="$("$QMAKE" -query QT_INSTALL_HEADERS)"
 QT_LIBS="$("$QMAKE" -query QT_INSTALL_LIBS)"
 MOC="$("$QMAKE" -query QT_HOST_LIBEXECS)/moc"
@@ -71,7 +84,7 @@ g++ -std=gnu++17 -fPIC \
     -I"$WD_ROOT/inc" \
     -I"$WD_ROOT/src/webdriver" \
     -I"$SCRIPT_DIR" \
-    "$SCRIPT_DIR/qt6_widgets_test_server.cpp" \
+    "$SCRIPT_DIR/qt_widgets_test_server.cpp" \
     "$OUT_DIR/moc_qt_widgets_test_window.cpp" \
     -o "$OUT_DIR/qt6_widgets_test_server" \
     -L"$QT_LIBS" \

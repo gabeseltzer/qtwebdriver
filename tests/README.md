@@ -90,14 +90,21 @@ python tests/test_qt_widgets.py
 #### `test_qt_widgets_created.py`
 Test script for the case where WebDriver creates the application window ("Option 2" of the wiki), with
 assertions: `driver.get("qtwidget://TestWindow")` creates the test window, then buttons, counter, text
-input and element lookups are tested. Needs the server built by `build_qt6_app_registered.sh`
-(`qt6_widgets_test_server`); `WD_URL` sets the server URL (default `http://localhost:9517`).
+input and element lookups are tested. Needs the server built by `build_qt6_app_registered.sh` or
+`build_qt5_app_registered.sh` (`qt6_widgets_test_server`, `qt5_widgets_test_server`); `WD_URL` sets the
+server URL (default `http://localhost:9517`), `WD_TEST_WINDOW_TITLE` the window title (default
+`QtWebDriver Qt 6 Test Application`, for Qt 5 `QtWebDriver Qt 5 Test Application`).
 
 **Run:**
 ```bash
 tests/build_qt6_app_registered.sh                      # libraries in out/cmake/libs, Qt 6 via qmake6/QT_PATH
 out/qt6_widgets_test_server/qt6_widgets_test_server    # starts the server, no window
 python tests/test_qt_widgets_created.py
+
+# Qt 5
+tests/build_qt5_app_registered.sh                      # libraries built with Qt 5, Qt 5 via qmake-qt5/qmake5/qmake or QT_PATH
+out/qt5_widgets_test_server/qt5_widgets_test_server
+WD_TEST_WINDOW_TITLE="QtWebDriver Qt 5 Test Application" python tests/test_qt_widgets_created.py
 ```
 
 #### `test_qt_quick.py`
@@ -155,12 +162,13 @@ cd tests
 python test_qt_widgets.py
 ```
 
-**Letting WebDriver create the window (`qt6_widgets_test_server.cpp`):** the window class is in
-`qt_widgets_test_window.h`. The server only registers it; the client creates it with
+**Letting WebDriver create the window (`qt_widgets_test_server.cpp`, Qt 5 and Qt 6):** the window class is
+in `qt_widgets_test_window.h`. The server only registers it; the client creates it with
 `driver.get("qtwidget://TestWindow")`, see `test_qt_widgets_created.py`.
 ```bash
 cd tests
 ./build_qt6_app_registered.sh     # creates out/qt6_widgets_test_server/qt6_widgets_test_server
+./build_qt5_app_registered.sh     # creates out/qt5_widgets_test_server/qt5_widgets_test_server
 ```
 
 See [QT6_SUPPORT.md](../QT6_SUPPORT.md) for more details on Qt 6 support and embedding approaches.

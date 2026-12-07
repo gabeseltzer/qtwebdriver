@@ -3,7 +3,7 @@
 ** The window of the Qt 5/6 widgets test applications: buttons, a counter, a text input and a
 ** result label. Every widget has an objectName, which is what the WebDriver tests look for.
 **
-** Used by qt_widgets_test_app.cpp (Qt 5 and Qt 6) and qt6_widgets_test_server.cpp (where
+** Used by qt_widgets_test_app.cpp (Qt 5 and Qt 6) and qt_widgets_test_server.cpp (where
 ** QtWebDriver creates the window itself).
 **
 ****************************************************************************/

@@ -138,8 +138,8 @@ Register the widget class of your application in a WebDriver build
 create it with `driver.get("qtwidget://MyWidget")`. The application code is not modified, but its
 lifecycle is controlled by WebDriver.
 
-Example: `tests/qt6_widgets_test_server.cpp` registers the test window `TestWindow`
-(`tests/qt_widgets_test_window.h`), built with `tests/build_qt6_app_registered.sh` and tested with
+Example: `tests/qt_widgets_test_server.cpp` registers the test window `TestWindow`
+(`tests/qt_widgets_test_window.h`), built with `tests/build_qt6_app_registered.sh` (Qt 5: `build_qt5_app_registered.sh`) and tested with
 `tests/test_qt_widgets_created.py`. See `tests/QT6_INTEGRATION_FINDINGS.md`.
 
 ## Known Limitations
