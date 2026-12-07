@@ -136,12 +136,12 @@ All widgets are named with `objectName` for WebDriver automation.
 
 **Building (embedded mode):**
 ```bash
-# First, build QtWebDriver with Qt 6 support
-cp qt6_sample_config.gypi wd_config.gypi
-# Edit wd_config.gypi with your Qt 6 paths
-./build.sh
+# First, build the QtWebDriver static libraries with Qt 6 (output: out/cmake/libs)
+cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 6 prefix> -DWD_QT_VERSION=6
+cmake --build out/cmake -j
 
 # Then build the test app with embedded QtWebDriver
+# (Qt 6 from qmake6 in PATH or from QT_PATH; WD_BUILD and OUT_DIR can be set as well)
 cd tests
 ./build_qt6_app_embedded.sh
 ```
@@ -149,8 +149,7 @@ cd tests
 **Running (embedded mode):**
 ```bash
 # QtWebDriver server runs in the same process
-cd tests
-./qt6_widgets_test_app_embedded --port=9517
+./out/qt6_widgets_test_app_embedded/qt6_widgets_test_app_embedded --port=9517
 
 # Connect with Selenium/WebDriver clients on port 9517
 python test_qt_widgets.py
@@ -198,12 +197,9 @@ Without a display use `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software`. The
 
 **For Qt 6 with embedded QtWebDriver (following wiki):**
 ```bash
-# First build QtWebDriver
-cp qt6_sample_config.gypi wd_config.gypi
-# Edit wd_config.gypi with your Qt 6 paths
-./build.sh
-
-# Then build embedded test app
+# Libraries built with Qt 6 in out/cmake/libs:
+#   cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 6 prefix> -DWD_QT_VERSION=6 && cmake --build out/cmake -j
+# Qt 6 is taken from qmake6/qmake-qt6/qmake in PATH, or from QT_PATH
 cd tests
 ./build_qt6_app_embedded.sh
 ```

@@ -72,11 +72,13 @@ the registered server below; the window title is `QtWebDriver Qt <5|6> Test Appl
 
 ```bash
 export PATH=/opt/Qt/6.12.0/gcc_64/bin:$PATH      # qmake6 is used to find Qt
-WD_BUILD=out/cmake/libs tests/build_qt6_app_embedded.sh
-QT_QPA_PLATFORM=offscreen tests/qt6_widgets_test_app_embedded --port=9517   # without display
+tests/build_qt6_app_embedded.sh          # libraries from out/cmake/libs
+QT_QPA_PLATFORM=offscreen out/qt6_widgets_test_app_embedded/qt6_widgets_test_app_embedded --port=9517   # without display
 ```
 
-`WD_BUILD` is the library directory (default `out/desktop/release/Default` of the gyp build).
+`WD_BUILD` is the library directory (default `out/cmake/libs`, as built above), `OUT_DIR` the output
+directory (default `out/qt6_widgets_test_app_embedded`) and `QT_PATH` the Qt 6 installation prefix (default:
+`qmake6` from PATH).
 The script and `tests/build_qt5_app_embedded.sh` show a plain `g++` command line.
 
 `tests/qt_quick_test_app/` is the same application in QML for Qt 5 and Qt 6, built with

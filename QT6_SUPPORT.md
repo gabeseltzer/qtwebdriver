@@ -116,7 +116,9 @@ Embed QtWebDriver directly into your Qt 6 application following the [QtWebDriver
    }
    ```
 
-4. Build and link:
+4. Build and link (Qt 6 from `qmake6` in PATH or `QT_PATH`). The script expects the CMake build of the
+   libraries in `out/cmake/libs` (`cmake -S . -B out/cmake -DCMAKE_PREFIX_PATH=<Qt 6 prefix> && cmake --build out/cmake -j`);
+   for a gyp build set `WD_BUILD=out/desktop/release/Default`:
    ```bash
    cd tests
    ./build_qt6_app_embedded.sh
@@ -124,7 +126,7 @@ Embed QtWebDriver directly into your Qt 6 application following the [QtWebDriver
 
 5. Run:
    ```bash
-   ./qt6_widgets_test_app_embedded --port=9517
+   ./out/qt6_widgets_test_app_embedded/qt6_widgets_test_app_embedded --port=9517
    ```
 
 **Note:** Put only `<repo>/inc` and `<repo>/src/webdriver` on the include path, never `<repo>/inc/base` (its `time.h` shadows the system header). See `tests/QT6_INTEGRATION_FINDINGS.md` for the compiler flags and details.
