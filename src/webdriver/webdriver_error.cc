@@ -47,12 +47,96 @@ const char* DefaultMessageForErrorCode(ErrorCode code) {
       return "No JavaScript modal dialog is open";
     case kScriptTimeout:
       return "Timed out waiting for asyncrhonous script";
+    case kJavaScriptError:
+      return "JavaScript error";
+    case kInvalidSelector:
+      return "The selector is invalid or not supported";
+    case kMoveTargetOutOfBounds:
+      return "Move target is out of bounds";
+    case kCommandNotSupported:
+      return "Command is not supported";
     default:
       return "<unknown>";
   }
 }
 
 }  // namespace
+
+const char* ErrorCodeToW3CError(ErrorCode code) {
+  switch (code) {
+    case kNoSuchElement:
+      return "no such element";
+    case kNoSuchFrame:
+      return "no such frame";
+    case kUnknownCommand:
+      return "unknown command";
+    case kStaleElementReference:
+      return "stale element reference";
+    case kElementNotVisible:
+    case kElementNotSelectable:
+      return "element not interactable";
+    case kInvalidElementState:
+      return "invalid element state";
+    case kJavaScriptError:
+      return "javascript error";
+    case kXPathLookupError:
+    case kInvalidSelector:
+      return "invalid selector";
+    case kTimeout:
+      return "timeout";
+    case kNoSuchWindow:
+      return "no such window";
+    case kInvalidCookieDomain:
+      return "invalid cookie domain";
+    case kUnableToSetCookie:
+      return "unable to set cookie";
+    case kUnexpectedAlertOpen:
+      return "unexpected alert open";
+    case kNoAlertOpenError:
+      return "no such alert";
+    case kScriptTimeout:
+      return "script timeout";
+    case kMoveTargetOutOfBounds:
+      return "move target out of bounds";
+    case kCommandNotSupported:
+      return "unsupported operation";
+    case kBadRequest:
+      return "invalid argument";
+    case kSessionNotFound:
+      return "invalid session id";
+    case kMethodNotAllowed:
+      return "unknown method";
+    case kUnknownError:
+    case kInternalServerError:
+    default:
+      return "unknown error";
+  }
+}
+
+int ErrorCodeToW3CHttpStatus(ErrorCode code) {
+  switch (code) {
+    case kNoSuchElement:
+    case kNoSuchFrame:
+    case kUnknownCommand:
+    case kStaleElementReference:
+    case kNoSuchWindow:
+    case kNoAlertOpenError:
+    case kSessionNotFound:
+      return 404;
+    case kElementNotVisible:
+    case kElementNotSelectable:
+    case kInvalidElementState:
+    case kXPathLookupError:
+    case kInvalidSelector:
+    case kInvalidCookieDomain:
+    case kBadRequest:
+      return 400;
+    case kMethodNotAllowed:
+      return 405;
+    default:
+      return 500;
+  }
+}
 
 Error::Error(ErrorCode code)
     : code_(code),

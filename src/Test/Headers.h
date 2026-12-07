@@ -55,6 +55,7 @@
 
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 0, 0))
     // headers for Quick2 extension
+    #include "extension_qt/quick2_extension.h"
     #include "extension_qt/quick2_view_creator.h"
     #include "extension_qt/quick2_view_executor.h"
     #include "extension_qt/quick2_view_enumerator.h"
@@ -81,6 +82,7 @@
 #endif //WD_ENABLE_WEB_VIEW
 
 #include "extension_qt/q_view_runner.h"
+#include "extension_qt/q_extension_setup.h"
 #include "extension_qt/q_session_lifecycle_actions.h"
 #include "extension_qt/widget_view_creator.h"
 #include "extension_qt/widget_view_enumerator.h"
@@ -102,14 +104,10 @@ int wd_setup(int argc, char *argv[])
 #if (QT_VERSION < QT_VERSION_CHECK(5, 0, 0))
     QTextCodec::setCodecForCStrings(QTextCodec::codecForName("utf8"));
 #endif
-    webdriver::ViewRunner::RegisterCustomRunner<webdriver::QViewRunner>();
+    webdriver::RegisterQtRuntime();
 
-    webdriver::SessionLifeCycleActions::RegisterCustomLifeCycleActions<webdriver::QSessionLifeCycleActions>();
-
-    webdriver::ViewTransitionManager::SetURLTransitionAction(new webdriver::URLTransitionAction_CloseOldView());
-
-    /* Configure widget views */
-    webdriver::ViewCreator* widgetCreator = new webdriver::QWidgetViewCreator();
+    /* Configure views */
+    webdriver::ViewCreator* widgetCreator = NULL;
     webdriver::ViewCreator* webCreator = NULL;
     webdriver::ViewCreator* qmlCreator =  NULL;
     /* 
@@ -117,7 +115,6 @@ int wd_setup(int argc, char *argv[])
        Creation can be triggered by client side request like wd.get("qtwidget://WindowTestWidget"); 
        See https://github.com/cisco-open-source/qtwebdriver/wiki/Hybridity-And-View-Management
     */
-    widgetCreator->RegisterViewClass<QWidget>("QWidget");
     
 #if (WD_ENABLE_WEB_VIEW == 1)
     /* Configure web views */
@@ -137,11 +134,7 @@ int wd_setup(int argc, char *argv[])
 #ifndef QT_NO_QML
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 0, 0))
     // Quick2 extension
-    qmlCreator = new webdriver::Quick2ViewCreator();
-    qmlCreator->RegisterViewClass<QQuickView>("QQuickView");
-    webdriver::ViewFactory::GetInstance()->AddViewCreator(qmlCreator);
-    webdriver::ViewEnumerator::AddViewEnumeratorImpl(new webdriver::Quick2ViewEnumeratorImpl());
-    webdriver::ViewCmdExecutorFactory::GetInstance()->AddViewCmdExecutorCreator(new webdriver::Quick2ViewCmdExecutorCreator());
+    qmlCreator = webdriver::RegisterQuick2Extension();
 #else
     // Quick1 extension
     qmlCreator = new webdriver::QQmlViewCreator();
@@ -160,10 +153,8 @@ int wd_setup(int argc, char *argv[])
 
 #endif
 #endif //QT_NO_QML
-    /* Add widget creator last so that it deos not conflict with webview creator (QWebView is a subclass of QWidget)*/
-    webdriver::ViewFactory::GetInstance()->AddViewCreator(widgetCreator);
-    webdriver::ViewEnumerator::AddViewEnumeratorImpl(new webdriver::WidgetViewEnumeratorImpl());
-    webdriver::ViewCmdExecutorFactory::GetInstance()->AddViewCmdExecutorCreator(new webdriver::QWidgetViewCmdExecutorCreator());
+    /* Register widgets last so that it does not conflict with webview creator (QWebView is a subclass of QWidget)*/
+    widgetCreator = webdriver::RegisterWidgetExtension();
     
     CommandLine cmd_line(CommandLine::NO_PROGRAM);
 #if defined(OS_WIN)
@@ -200,6 +191,8 @@ int wd_setup(int argc, char *argv[])
     routeTableWithShutdownCommand->Add<webdriver::ShutdownCommand>(shutdownCommandRoute);
     routeTableWithShutdownCommand->Add<webdriver::ShutdownCommand>(webdriver::CommandRoutes::kShutdown);
     wd_server->SetRouteTable(routeTableWithShutdownCommand);
+    // Server keeps its own copy.
+    delete routeTableWithShutdownCommand;
 
     /* check for VNC input support */
     if (cmd_line.HasSwitch(webdriver::Switches::kVNCLogin))

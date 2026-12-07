@@ -59,6 +59,7 @@ public:
     static const char kGetElementLocation[];
     static const char kGetElementLocationInView[];
     static const char kGetElementSize[];
+    static const char kGetElementRect[];
     static const char kGetElementAttribute[];
     static const char kGetElementCssProp[];
     static const char kElementEquals[];

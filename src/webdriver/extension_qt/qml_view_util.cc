@@ -261,7 +261,23 @@ void QQmlXmlSerializer::addWidget(QQuickItem* item) {
         for (int propertyIndex = 0; propertyIndex < item->metaObject()->propertyCount(); propertyIndex++) {
             const QMetaProperty& property = item->metaObject()->property(propertyIndex);
             if (!writtenAttributes.contains(property.name())) {
-                writer_.writeAttribute(property.name(), property.read(item).toString());
+                // Prevent calling read() if a propery can't be converted to a string.
+                //
+                // This check has been introduced in Qt 6.9:
+                // When reading the property fontInfo of an IconLabel (as used in TabButton) it results in the following warning:
+                // QML IconLabel (parent or ancestor of MnemonicLabel): fontInfo: item has no JS engine
+                // and returns a QJSValue which then is packed into a QVariant. Calling toString() always returns an empty string,
+                // independently whether QJSValue contains actual content or not.
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+                const QMetaType type = property.metaType();
+                const bool stringifiable = type == QMetaType::fromType<QVariant>()
+                    || QMetaType::canConvert(type, QMetaType::fromType<QString>());
+#else
+                // QMetaProperty::metaType() and QMetaType::canConvert() do not exist in Qt 5,
+                // which also does not have the problem described above.
+                const bool stringifiable = true;
+#endif
+                writer_.writeAttribute(property.name(), stringifiable ? property.read(item).toString() : QString());
                 writtenAttributes.append(property.name());
             }
         }

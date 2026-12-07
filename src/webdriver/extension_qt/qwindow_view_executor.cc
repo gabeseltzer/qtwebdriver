@@ -29,6 +29,9 @@
 #include <QtCore/QDebug>
 #include <QtGui/QGuiApplication>
 #include <QtCore/QDateTime>
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+#include <QtTest/QTest>
+#endif
 
 // Qt 6 renamed MidButton to MiddleButton
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
@@ -42,6 +45,32 @@
 #endif //OS_ANDROID
 
 namespace webdriver {
+
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+namespace {
+
+// Qt 6 event points can't be built by hand here, so touch input is injected through QTest's
+// touch sequence. QTest registers the device with the window system and keeps ownership of it.
+void sendQtTouch(QWindow *window, QEvent::Type eventType, const QList<QPointF> &points)
+{
+    if (eventType != QEvent::TouchBegin && eventType != QEvent::TouchUpdate && eventType != QEvent::TouchEnd)
+        return; // QTest's touch sequence has no counterpart for TouchCancel
+
+    static QPointingDevice *device = QTest::createTouchDevice();
+    QTest::QTouchEventSequence sequence = QTest::touchEvent(window, device);
+    for (int id = 0; id < points.size(); ++id) {
+        const QPoint point = points.at(id).toPoint();
+        if (eventType == QEvent::TouchBegin)
+            sequence.press(id, point, window);
+        else if (eventType == QEvent::TouchUpdate)
+            sequence.move(id, point, window);
+        else
+            sequence.release(id, point, window);
+    }
+}
+
+} // namespace
+#endif
 
 QWindowViewCmdExecutor::QWindowViewCmdExecutor(Session* session, ViewId viewId)
     : ViewCmdExecutor(session, viewId) {
@@ -366,6 +395,27 @@ QTouchEvent* QWindowViewCmdExecutor::createTouchEvent(QEvent::Type eventType, Qt
 #endif
     touchEvent->setTimestamp(timestame);
     return touchEvent;
+}
+
+void QWindowViewCmdExecutor::postTouchEvent(QWindow *window, QEvent::Type eventType, Qt::TouchPointStates touchPointStates, QPointF &point, QVector2D velocity)
+{
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+    Q_UNUSED(touchPointStates);
+    Q_UNUSED(velocity);
+    sendQtTouch(window, eventType, QList<QPointF>() << point);
+#else
+    QGuiApplication::postEvent(window, createSimpleTouchEvent(eventType, touchPointStates, point, velocity));
+#endif
+}
+
+void QWindowViewCmdExecutor::post2PointTouchEvent(QWindow *window, QEvent::Type eventType, Qt::TouchPointStates touchPointStates, QPointF &point1, QPointF &point2)
+{
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+    Q_UNUSED(touchPointStates);
+    sendQtTouch(window, eventType, QList<QPointF>() << point1 << point2);
+#else
+    QGuiApplication::postEvent(window, create2PointTouchEvent(eventType, touchPointStates, point1, point2));
+#endif
 }
 
 } // namespace webdriver     

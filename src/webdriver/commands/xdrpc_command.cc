@@ -72,6 +72,8 @@ void XDRPCCommand::ExecutePost(Response* const response) {
         method,
         response);
     response->SetStatus(kSuccess);
+    // XDRPC clients are JSON Wire Protocol based and read the top level sessionId.
+    response->SetW3C(false);
 
     if (response->GetValue()->IsType(Value::TYPE_STRING)) {
         std::string value;

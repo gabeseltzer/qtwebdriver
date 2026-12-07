@@ -211,6 +211,21 @@ private:
     DISALLOW_COPY_AND_ASSIGN(ElementSizeCommand);
 };
 
+/// Queries for an element's location and size (W3C WebDriver).
+/// https://www.w3.org/TR/webdriver/#get-element-rect
+class ElementRectCommand : public ElementCommand {
+public:
+    ElementRectCommand(const std::vector<std::string>& path_segments,
+                     const base::DictionaryValue* parameters);
+    virtual ~ElementRectCommand();
+
+    virtual bool DoesGet() const OVERRIDE;
+    virtual void ExecuteGet(Response* const response) OVERRIDE;
+
+private:
+    DISALLOW_COPY_AND_ASSIGN(ElementRectCommand);
+};
+
 /// Submit's the form containing the target element.
 /// http://code.google.com/p/selenium/wiki/JsonWireProtocol#/session/:sessionId/element/:id/submit
 class ElementSubmitCommand : public ElementCommand {

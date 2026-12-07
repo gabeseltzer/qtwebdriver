@@ -27,6 +27,7 @@ def test_qt_widgets_buttons():
     # Configure for QtWebDriver
     options = ChromeOptions()
     options.set_capability("browserName", "Qt")
+    options.set_capability("qtwd:browserStartWindow", "QtWebDriver Qt 6 Test Application")
     
     driver = None
     try:
@@ -50,12 +51,12 @@ def test_qt_widgets_buttons():
         # Test 1: Find and click "Say Hello" button
         logger.info("\n1. Testing 'Say Hello' button...")
         try:
-            hello_btn = driver.find_element(By.NAME, "btn-hello")
+            hello_btn = driver.find_element(By.ID, "btn-hello")
             logger.info(f"   Found button: {hello_btn.tag_name}")
             hello_btn.click()
             time.sleep(0.5)
             
-            result = driver.find_element(By.NAME, "result-text").text
+            result = driver.find_element(By.ID, "result-text").text
             logger.info(f"✓ Result after clicking 'Say Hello': {result}")
         except Exception as e:
             logger.warning(f"⚠ Could not test Hello button: {e}")
@@ -63,11 +64,11 @@ def test_qt_widgets_buttons():
         # Test 2: Click "Say Goodbye" button
         logger.info("\n2. Testing 'Say Goodbye' button...")
         try:
-            goodbye_btn = driver.find_element(By.NAME, "btn-goodbye")
+            goodbye_btn = driver.find_element(By.ID, "btn-goodbye")
             goodbye_btn.click()
             time.sleep(0.5)
             
-            result = driver.find_element(By.NAME, "result-text").text
+            result = driver.find_element(By.ID, "result-text").text
             logger.info(f"✓ Result after clicking 'Say Goodbye': {result}")
         except Exception as e:
             logger.warning(f"⚠ Could not test Goodbye button: {e}")
@@ -75,11 +76,11 @@ def test_qt_widgets_buttons():
         # Test 3: Clear message
         logger.info("\n3. Testing 'Clear Message' button...")
         try:
-            clear_btn = driver.find_element(By.NAME, "btn-clear")
+            clear_btn = driver.find_element(By.ID, "btn-clear")
             clear_btn.click()
             time.sleep(0.5)
             
-            result = driver.find_element(By.NAME, "result-text").text
+            result = driver.find_element(By.ID, "result-text").text
             logger.info(f"✓ Result after clicking 'Clear': {result}")
         except Exception as e:
             logger.warning(f"⚠ Could not test Clear button: {e}")
@@ -88,32 +89,32 @@ def test_qt_widgets_buttons():
         logger.info("\n4. Testing counter buttons...")
         try:
             # Initial counter value
-            counter = driver.find_element(By.NAME, "counter").text
+            counter = driver.find_element(By.ID, "counter").text
             logger.info(f"   Initial counter: {counter}")
             
             # Increment 3 times
-            inc_btn = driver.find_element(By.NAME, "btn-increment")
+            inc_btn = driver.find_element(By.ID, "btn-increment")
             for i in range(3):
                 inc_btn.click()
                 time.sleep(0.3)
             
-            counter = driver.find_element(By.NAME, "counter").text
+            counter = driver.find_element(By.ID, "counter").text
             logger.info(f"✓ Counter after 3 increments: {counter}")
             
             # Decrement once
-            dec_btn = driver.find_element(By.NAME, "btn-decrement")
+            dec_btn = driver.find_element(By.ID, "btn-decrement")
             dec_btn.click()
             time.sleep(0.3)
             
-            counter = driver.find_element(By.NAME, "counter").text
+            counter = driver.find_element(By.ID, "counter").text
             logger.info(f"✓ Counter after 1 decrement: {counter}")
             
             # Reset counter
-            reset_btn = driver.find_element(By.NAME, "btn-reset")
+            reset_btn = driver.find_element(By.ID, "btn-reset")
             reset_btn.click()
             time.sleep(0.3)
             
-            counter = driver.find_element(By.NAME, "counter").text
+            counter = driver.find_element(By.ID, "counter").text
             logger.info(f"✓ Counter after reset: {counter}")
         except Exception as e:
             logger.warning(f"⚠ Could not test counter buttons: {e}")
@@ -121,22 +122,22 @@ def test_qt_widgets_buttons():
         # Test 5: Text input and submit
         logger.info("\n5. Testing text input...")
         try:
-            text_input = driver.find_element(By.NAME, "text-input")
+            text_input = driver.find_element(By.ID, "text-input")
             test_text = "Hello from Selenium!"
             text_input.clear()
             text_input.send_keys(test_text)
             time.sleep(0.3)
             
             # Verify input value
-            input_value = text_input.get_attribute("value")
+            input_value = text_input.text
             logger.info(f"   Entered text: '{input_value}'")
             
             # Submit the text
-            submit_btn = driver.find_element(By.NAME, "btn-submit")
+            submit_btn = driver.find_element(By.ID, "btn-submit")
             submit_btn.click()
             time.sleep(0.5)
             
-            result = driver.find_element(By.NAME, "result-text").text
+            result = driver.find_element(By.ID, "result-text").text
             logger.info(f"✓ Result after submitting text: {result}")
         except Exception as e:
             logger.warning(f"⚠ Could not test text input: {e}")
@@ -145,14 +146,14 @@ def test_qt_widgets_buttons():
         logger.info("\n6. Finding all elements in the window...")
         try:
             # Try different strategies
-            elements_by_tag = driver.find_elements(By.TAG_NAME, "*")
-            logger.info(f"   Found {len(elements_by_tag)} elements by tag name")
+            elements_by_xpath = driver.find_elements(By.XPATH, "//*")
+            logger.info(f"   Found {len(elements_by_xpath)} elements by XPath")
             
             # Show some element details
-            for i, elem in enumerate(elements_by_tag[:10]):  # Show first 10
+            for i, elem in enumerate(elements_by_xpath[:10]):  # Show first 10
                 try:
                     tag = elem.tag_name
-                    name = elem.get_attribute("name") or elem.get_attribute("objectName")
+                    name = elem.get_dom_attribute("objectName")
                     text = elem.text[:50] if elem.text else ""
                     logger.info(f"   [{i}] {tag} - name: {name}, text: {text}")
                 except:
@@ -177,7 +178,7 @@ if __name__ == "__main__":
     logger.info("QtWebDriver Qt Widgets Test Application")
     logger.info("=" * 80)
     logger.info("This test requires:")
-    logger.info("1. The test_qt_app Qt application to be running")
+    logger.info("1. The qt5_widgets_test_app_embedded Qt application to be running")
     logger.info("2. QtWebDriver to be running and connected to the Qt app")
     logger.info("=" * 80)
     

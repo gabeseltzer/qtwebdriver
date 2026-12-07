@@ -38,27 +38,16 @@ All files use runtime version checks:
 ```
 
 ### 3. Qt 6 Test Application ✅
-- **Created `tests/qt6_test_app.cpp`**: Standalone Qt 6 Widgets test application
+- **Created `tests/qt_widgets_test_app.cpp`**: Qt 6 Widgets test application
   - Interactive UI with buttons, counter, text input
   - All widgets have object names for WebDriver automation
-  - Does NOT embed QtWebDriver (avoids known compatibility issues)
-  - Designed to work with QtWebDriver running as a separate process
-  
-- **Created `tests/CMakeLists.txt`**: CMake build configuration for Qt 6
-  - Uses Qt 6 best practices (CMAKE_AUTOMOC, etc.)
-  - Clean, modern CMake structure
-  
-- **Created `tests/build_qt6_app.sh`**: Convenient build script
-  - Checks for Qt 6 installation
-  - Reports version information
-  - Builds with CMake
-  - Provides usage instructions
+  - Embeds QtWebDriver (`build_qt6_app_embedded.sh`)
 
 ### 4. Documentation ✅
 - **Created `QT6_SUPPORT.md`**: Comprehensive Qt 6 documentation
   - Configuration instructions
   - Build instructions
-  - Usage patterns (separate process recommended)
+  - Usage patterns (embedding, WebDriver creating the application)
   - Known limitations
   - Migration guide from Qt 5
   - Troubleshooting tips
@@ -82,28 +71,15 @@ All files use runtime version checks:
 QtWebKit is not available in Qt 6. Configuration must set `WD_CONFIG_WEBKIT: '0'`.
 
 ### Embedding QtWebDriver
-Direct embedding of QtWebDriver into Qt 6 applications is **not recommended** due to header conflicts between:
-- QtWebDriver's Chromium base library
-- Qt 6's automatic inclusion of `<chrono>` headers requiring C++17
-
-See `tests/QT6_INTEGRATION_FINDINGS.md` for technical details on these issues.
-
-### Recommended Usage Pattern
-**Separate Process Approach** (Recommended):
-1. Run QtWebDriver server in one process
-2. Run Qt 6 application in another process
-3. Connect via WebDriver protocol
-
-This avoids all header conflicts and works reliably with Qt 6.
+QtWebDriver can be embedded into Qt 6 applications. Do not put `inc/base` on the include path (its `time.h` shadows the system header); see `tests/QT6_INTEGRATION_FINDINGS.md` for the required compiler flags.
 
 ## Files Added/Modified
 
 ### New Files
 - `qt6_sample_config.gypi` - Qt 6 build configuration
 - `QT6_SUPPORT.md` - Qt 6 documentation
-- `tests/qt6_test_app.cpp` - Qt 6 test application
-- `tests/CMakeLists.txt` - CMake build file
-- `tests/build_qt6_app.sh` - Build script
+- `tests/qt_widgets_test_app.cpp` - Qt 6 test application
+- `tests/build_qt6_app_embedded.sh` - Build script
 
 ### Modified Files
 - `wd_common.gypi` - Added QT6 and QT_LIBEXEC_PATH variables
@@ -122,7 +98,7 @@ This avoids all header conflicts and works reliably with Qt 6.
 ### Build Test ✅
 ```bash
 cd tests
-./build_qt6_app.sh
+./build_qt6_app_embedded.sh
 ```
 Result: **SUCCESS** - Application builds without errors
 

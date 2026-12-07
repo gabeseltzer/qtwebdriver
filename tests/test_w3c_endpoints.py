@@ -100,5 +100,6 @@ def test_w3c_endpoints():
             logger.info("Closing WebDriver session")
             driver.quit()
 
+
 if __name__ == "__main__":
     test_w3c_endpoints()

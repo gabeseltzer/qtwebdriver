@@ -72,6 +72,11 @@ protected:
     QTouchEvent* createSimpleTouchEvent(QEvent::Type eventType, Qt::TouchPointStates touchPointStates, QPointF &point, QVector2D velocity = QVector2D());
     QTouchEvent* create2PointTouchEvent(QEvent::Type eventType, Qt::TouchPointStates touchPointStates, QPointF &point1, QPointF &point2);
     QTouchEvent* createTouchEvent(QEvent::Type eventType, Qt::TouchPointStates touchPointStates, const QList<QTouchEvent::TouchPoint> &touchPoints);
+    /// Sends a touch event with one touch point to the window. On Qt 6 the touch point is
+    /// injected through QTest's touch sequence, TouchCancel is ignored and velocity is unused.
+    void postTouchEvent(QWindow *window, QEvent::Type eventType, Qt::TouchPointStates touchPointStates, QPointF &point, QVector2D velocity = QVector2D());
+    /// Same as postTouchEvent() for a touch event with two touch points (ids 0 and 1).
+    void post2PointTouchEvent(QWindow *window, QEvent::Type eventType, Qt::TouchPointStates touchPointStates, QPointF &point1, QPointF &point2);
 
 private:
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))

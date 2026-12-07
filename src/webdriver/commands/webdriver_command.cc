@@ -46,6 +46,7 @@ bool WebDriverCommand::Init(Response* const response) {
             new Error(kSessionNotFound, "Session not found: " + session_id_));
         return false;
     }
+    response->SetW3C(session_->is_w3c());
 
     std::string message = base::StringPrintf(
         "Command received (%s)", JoinString(path_segments_, '/').c_str());
@@ -142,7 +143,8 @@ bool ViewCommand::Init(Response* const response) {
                         base::Unretained(executor_.get()),
                         &error));
         switch_error.reset(error);
-        if (switch_error.get()) {
+        // Ignore if SwitchToTopFrameIfCurrentFrameInvalid is unsupported (keeps existing behaviour)
+        if (switch_error.get() && switch_error->code() != kCommandNotSupported) {
             std::string text;
             Error* terr = NULL;
             scoped_ptr<Error> alert_error;
@@ -150,7 +152,7 @@ bool ViewCommand::Init(Response* const response) {
                         &ViewCmdExecutor::GetAlertMessage,
                         base::Unretained(executor_.get()),
                         &text,
-                        &error));
+                        &terr));
             alert_error.reset(terr);
             if (alert_error.get()) {
                 // Only return a frame checking error if a modal dialog is not present.

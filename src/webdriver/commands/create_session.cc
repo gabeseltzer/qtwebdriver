@@ -24,6 +24,25 @@ namespace webdriver {
 
 typedef scoped_ptr<ViewCmdExecutor> ExecutorPtr;  
 
+namespace {
+
+// W3C clients (Selenium 4) drop capabilities that are neither standard nor vendor prefixed,
+// so they are sent as "qtwd:<name>" (e.g. "qtwd:reuseUI") and the prefix is removed here.
+const char kVendorPrefix[] = "qtwd:";
+
+void AddW3CCapabilities(const DictionaryValue* source, DictionaryValue* target) {
+    const size_t prefix_length = sizeof(kVendorPrefix) - 1;
+    for (DictionaryValue::Iterator it(*source); it.HasNext(); it.Advance()) {
+        std::string key = it.key();
+        if (key.compare(0, prefix_length, kVendorPrefix) == 0) {
+            key.erase(0, prefix_length);
+        }
+        target->SetWithoutPathExpansion(key, it.value().DeepCopy());
+    }
+}
+
+}  // namespace
+
 CreateSession::CreateSession(const std::vector<std::string>& path_segments,
                              const DictionaryValue* const parameters)
     : Command(path_segments, parameters) {}
@@ -36,16 +55,39 @@ void CreateSession::ExecutePost(Response* const response) {
     const DictionaryValue* desired_caps_dict;
     const DictionaryValue* required_caps_dict = NULL;
     
-    // Support both W3C WebDriver protocol (capabilities) and JSONWire protocol (desiredCapabilities)
-    // Try W3C format first
+    // Support both W3C WebDriver protocol (capabilities) and JSONWire protocol (desiredCapabilities).
+    // Selenium 3 sends both, with a mostly empty W3C part ({"firstMatch":[{}]}), so desiredCapabilities
+    // must take precedence, otherwise reuseUI/browserStartWindow are lost.
     const DictionaryValue* capabilities_dict = NULL;
-    if (GetDictionaryParameter("capabilities", &capabilities_dict)) {
-        // W3C format: capabilities.alwaysMatch or capabilities.firstMatch
-        if (!capabilities_dict->GetDictionary("alwaysMatch", &desired_caps_dict)) {
-            // If no alwaysMatch, try to use capabilities directly
-            desired_caps_dict = capabilities_dict;
+    scoped_ptr<DictionaryValue> w3c_caps;
+    // W3C is the default, only clients sending nothing but desiredCapabilities are treated as legacy.
+    bool is_w3c = true;
+    if (GetDictionaryParameter("desiredCapabilities", &desired_caps_dict)) {
+        // JSONWire format
+        is_w3c = false;
+        response->SetW3C(false);
+    } else if (GetDictionaryParameter("capabilities", &capabilities_dict)) {
+        // W3C format: merge capabilities.alwaysMatch with the first entry of capabilities.firstMatch
+        w3c_caps.reset(new DictionaryValue());
+        const DictionaryValue* always_match = NULL;
+        const ListValue* first_match_list = NULL;
+        const DictionaryValue* first_match = NULL;
+        bool found = false;
+        if (capabilities_dict->GetDictionary("alwaysMatch", &always_match)) {
+            AddW3CCapabilities(always_match, w3c_caps.get());
+            found = true;
         }
-    } else if (!GetDictionaryParameter("desiredCapabilities", &desired_caps_dict)) {
+        if (capabilities_dict->GetList("firstMatch", &first_match_list) &&
+            first_match_list->GetDictionary(0, &first_match)) {
+            AddW3CCapabilities(first_match, w3c_caps.get());
+            found = true;
+        }
+        if (!found) {
+            // Neither alwaysMatch nor firstMatch, try to use capabilities directly
+            AddW3CCapabilities(capabilities_dict, w3c_caps.get());
+        }
+        desired_caps_dict = w3c_caps.get();
+    } else {
         // Neither W3C nor JSONWire format found
         response->SetError(new Error(
             kBadRequest, "Missing or invalid 'capabilities' or 'desiredCapabilities'"));
@@ -77,6 +119,7 @@ void CreateSession::ExecutePost(Response* const response) {
 
     // Session manages its own liftime, so do not call delete.
     Session* session = new Session();
+    session->set_w3c(is_w3c);
     Error* error = session->Init(desired_caps_dict, required_caps_dict);
     if (error) {
         response->SetError(error);
@@ -145,6 +188,8 @@ void CreateSession::ExecutePost(Response* const response) {
     
     // Set the response value with session data
     response->SetValue(session_data);
+    // Selenium 3 (JSONWire) clients read the session id from the top level of the response.
+    response->SetField("sessionId", Value::CreateStringValue(session->id()));
     // Return 200 OK instead of 303 redirect for W3C compatibility
     response->SetStatus(kSuccess);
 }

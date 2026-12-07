@@ -37,6 +37,7 @@ webdriver::ViewEnumerator::AddViewEnumeratorImpl(new webdriver::WidgetViewEnumer
 #ifndef WEBDRIVER_VIEW_ENUMERATOR_H_
 #define WEBDRIVER_VIEW_ENUMERATOR_H_
 
+#include <memory>
 #include <string>
 #include <vector>
 #include <set>
@@ -52,13 +53,15 @@ class Session;
 /// base class for view enumerator
 class AbstractViewEnumeratorImpl {
 public:
+    virtual ~AbstractViewEnumeratorImpl() {}
+
     /// Get list of views in session
     /// @param session session to enumerate views
     /// @param views set with views to update
     virtual void EnumerateViews(Session* session, std::set<ViewId>* views) const = 0;
 };
 
-typedef AbstractViewEnumeratorImpl* ViewEnumeratorImplPtr;
+typedef std::shared_ptr<AbstractViewEnumeratorImpl> ViewEnumeratorImplPtr;
 
 class ViewEnumerator {
 public:

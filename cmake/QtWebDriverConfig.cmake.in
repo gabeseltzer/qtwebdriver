@@ -1,0 +1,46 @@
+@PACKAGE_INIT@
+
+# QtWebDriver package config file.
+#
+#   find_package(QtWebDriver [COMPONENTS Core Widgets Quick WebKit])
+#   target_link_libraries(my_app PRIVATE QtWebDriver::QtWebDriver)
+#
+# Targets: QtWebDriver::QtWebDriver (core + all enabled extensions),
+# QtWebDriver::QtWebDriver_shared (if shared libraries were built) and the
+# individual libraries (QtWebDriver::WebDriver_core, ...).
+#
+# Variables: QtWebDriver_QT_VERSION, QtWebDriver_HAS_SHARED_LIBS
+
+include(CMakeFindDependencyMacro)
+
+find_dependency(Threads)
+if("@WD_QT_VERSION@" STREQUAL "4")
+  find_dependency(Qt4 4.8 COMPONENTS @WD_PACKAGE_QT_COMPONENTS@)
+else()
+  find_dependency(Qt@WD_QT_VERSION@ COMPONENTS @WD_PACKAGE_QT_COMPONENTS@)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/QtWebDriverTargets.cmake")
+
+set(QtWebDriver_QT_VERSION @WD_QT_VERSION@)
+set(QtWebDriver_HAS_SHARED_LIBS @WD_BUILD_SHARED_LIBS@)
+
+# Components depend on how the package was built.
+set(QtWebDriver_Core_FOUND FALSE)
+set(QtWebDriver_Widgets_FOUND FALSE)
+set(QtWebDriver_Quick_FOUND FALSE)
+set(QtWebDriver_WebKit_FOUND FALSE)
+if(TARGET QtWebDriver::WebDriver_core)
+  set(QtWebDriver_Core_FOUND TRUE)
+endif()
+if(TARGET QtWebDriver::WebDriver_extension_qt_base)
+  set(QtWebDriver_Widgets_FOUND TRUE)
+endif()
+if(TARGET QtWebDriver::WebDriver_extension_qt_quick)
+  set(QtWebDriver_Quick_FOUND TRUE)
+endif()
+if(TARGET QtWebDriver::WebDriver_extension_qt_web)
+  set(QtWebDriver_WebKit_FOUND TRUE)
+endif()
+
+check_required_components(QtWebDriver)

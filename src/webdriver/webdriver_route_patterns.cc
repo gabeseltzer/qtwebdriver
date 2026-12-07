@@ -69,6 +69,7 @@ bool CommandRoutes::IsStandardRoute(const std::string& pattern) {
 		standardCommandRoutes.insert(kGetElementLocation);
 		standardCommandRoutes.insert(kGetElementLocationInView);
 		standardCommandRoutes.insert(kGetElementSize);
+		standardCommandRoutes.insert(kGetElementRect);
 		standardCommandRoutes.insert(kGetElementAttribute);
 		standardCommandRoutes.insert(kGetElementCssProp);
 		standardCommandRoutes.insert(kElementEquals);
@@ -167,6 +168,7 @@ const char CommandRoutes::kIsElementDisplayed[]			= "/session/*/element/*/displa
 const char CommandRoutes::kGetElementLocation[] 		= "/session/*/element/*/location";
 const char CommandRoutes::kGetElementLocationInView[] 	= "/session/*/element/*/location_in_view";
 const char CommandRoutes::kGetElementSize[] 			= "/session/*/element/*/size";
+const char CommandRoutes::kGetElementRect[] 			= "/session/*/element/*/rect";
 const char CommandRoutes::kGetElementAttribute[] 		= "/session/*/element/*/attribute/*";
 const char CommandRoutes::kGetElementCssProp[] 			= "/session/*/element/*/css/*";
 const char CommandRoutes::kElementEquals[] 				= "/session/*/element/*/equals/*";

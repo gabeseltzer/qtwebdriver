@@ -44,6 +44,7 @@ Session::Session()
       session_perf_log_(new PerfLog()),
       logger_(kAllLogLevel),
       id_(GenerateRandomID()),
+      w3c_(true),
       current_view_id_(ViewId()),
       current_frame_path_(FramePath()),
       thread_(id_.c_str()),
@@ -100,7 +101,7 @@ bool Session::InitActualCapabilities() {
     }
     capabilities_.caps->Set(Capabilities::kHybrid, hybrid);
 
-    bool reuse_ui;
+    bool reuse_ui = false;
     if (required_caps_.get()) {
         if (!required_caps_->GetBoolean(Capabilities::kReuseUI, &reuse_ui))
             desired_caps_->GetBoolean(Capabilities::kReuseUI, &reuse_ui);
@@ -350,6 +351,14 @@ const std::string& Session::id() const {
     return id_;
 }
 
+bool Session::is_w3c() const {
+    return w3c_;
+}
+
+void Session::set_w3c(bool w3c) {
+    w3c_ = w3c;
+}
+
 const FramePath& Session::current_frame() const {
     return current_frame_path_;
 }
@@ -544,9 +553,27 @@ ElementId Session::GetElementIdForHandle(const ViewId& viewId, const ElementHand
 }
 
 bool Session::AddElement(const ViewId& viewId, ElementHandle* handle, ElementId* elementId) {
-    ElementId targetElement(GenerateRandomID());
+    // Owns the new handle so it is released when an existing ID is reused.
+    ElementHandlePtr new_handle(handle);
     ElementsMap& elements = elements_[viewId.id()];
-    elements[targetElement.id()] = ElementHandlePtr(handle);
+
+    // Stale handles are kept so clients still get "stale element" errors, until the map grows large.
+    const size_t kMaxElementsBeforePrune = 10;
+    const bool prune = elements.size() >= kMaxElementsBeforePrune;
+
+    for (ElementsMap::iterator it = elements.begin(); it != elements.end();) {
+        if (it->second->equals(handle)) {
+            *elementId = ElementId(it->first);
+            return true;
+        }
+        if (prune && !it->second->is_valid())
+            elements.erase(it++);
+        else
+            ++it;
+    }
+
+    ElementId targetElement(GenerateRandomID());
+    elements[targetElement.id()] = new_handle;
     *elementId = targetElement;
     return true;
 }

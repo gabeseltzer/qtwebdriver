@@ -6,6 +6,7 @@
 
 #include "base/base64.h"
 #include "base/json/json_writer.h"
+#include "base/memory/scoped_ptr.h"
 #include "base/values.h"
 #include "base/logging.h"
 
@@ -21,10 +22,13 @@ namespace {
 const char kStatusKey[] = "status";
 const char kValueKey[] = "value";
 const char kMessageKey[] = "message";
+const char kSessionIdKey[] = "sessionId";
+const char kW3CErrorKey[] = "error";
+const char kW3CStacktraceKey[] = "stacktrace";
 
 }  // namespace
 
-Response::Response() {
+Response::Response() : w3c_(true), is_error_(false) {
     SetStatus(kSuccess);
     SetValue(new DictionaryValue());
 }
@@ -39,6 +43,7 @@ ErrorCode Response::GetStatus() const {
 }
 
 void Response::SetStatus(ErrorCode status) {
+    is_error_ = false;
     data_.SetInteger(kStatusKey, status);
 }
 
@@ -58,7 +63,20 @@ void Response::SetError(Error* error) {
 
     SetStatus(error->code());
     SetValue(error_dict);
+    is_error_ = true;
     delete error;
+}
+
+bool Response::IsError() const {
+    return is_error_;
+}
+
+void Response::SetW3C(bool w3c) {
+    w3c_ = w3c;
+}
+
+bool Response::IsW3C() const {
+    return w3c_;
 }
 
 void Response::SetField(const std::string& key, Value* value) {
@@ -71,12 +89,37 @@ const Value* Response::GetDictionary() const {
 
 std::string Response::ToJSON() const {
     std::string json;
+    const Value* output = &data_;
+    scoped_ptr<DictionaryValue> w3c_data;
+
+    if (w3c_) {
+        // W3C format has neither the legacy "status" nor a top level "sessionId";
+        // errors are reported as {"value": {"error", "message", "stacktrace"}}.
+        w3c_data.reset(data_.DeepCopy());
+        w3c_data->RemoveWithoutPathExpansion(kStatusKey, NULL);
+        w3c_data->RemoveWithoutPathExpansion(kSessionIdKey, NULL);
+
+        if (is_error_) {
+            std::string message;
+            const DictionaryValue* value = NULL;
+            if (data_.GetDictionary(kValueKey, &value))
+                value->GetString(kMessageKey, &message);
+
+            DictionaryValue* error_dict = new DictionaryValue();
+            error_dict->SetString(kW3CErrorKey, ErrorCodeToW3CError(GetStatus()));
+            error_dict->SetString(kMessageKey, message);
+            error_dict->SetString(kW3CStacktraceKey, "");
+            w3c_data->Set(kValueKey, error_dict);
+        }
+        output = w3c_data.get();
+    }
+
     // The |Value| classes do not support int64 and in rare cases we need to
     // return one. We do this by using a double and passing in the special
     // option so that the JSONWriter doesn't add '.0' to the end and confuse
     // the WebDriver client.
     base::JSONWriter::WriteWithOptions(
-        &data_, base::JSONWriter::OPTIONS_OMIT_DOUBLE_TYPE_PRESERVATION, &json);
+        output, base::JSONWriter::OPTIONS_OMIT_DOUBLE_TYPE_PRESERVATION, &json);
     return json;
 }
 
