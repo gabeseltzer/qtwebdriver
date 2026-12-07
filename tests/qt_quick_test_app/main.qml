@@ -1,6 +1,6 @@
 import QtQuick 2.15
 
-// The same elements as the widgets test applications (qt5_widgets_test_app, qt6_widgets_test_app).
+// The same elements as the widgets test applications (qt5_widgets_test_app_embedded, qt6_widgets_test_app_embedded).
 // Every item that a test uses has an objectName.
 Rectangle {
     id: root

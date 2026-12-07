@@ -65,10 +65,10 @@ The server accepts the usual switches, e.g. `--port=9517 --verbose`.
 
 ## 4. Test application
 
-`tests/qt6_widgets_test_app.cpp` is a widgets application with buttons, a counter and a text field; every
-widget has an `objectName`. The window class is `tests/qt_widgets_test_window.h`, shared with
-`tests/qt5_widgets_test_app.cpp` (the same application for Qt 5, built with
-`tests/build_qt5_app_embedded.sh`); the window title is `QtWebDriver Qt <5|6> Test Application`.
+`tests/qt_widgets_test_app.cpp` is a widgets application with buttons, a counter and a text field; every
+widget has an `objectName`. It builds with Qt 5 (`tests/build_qt5_app_embedded.sh`) and Qt 6
+(`tests/build_qt6_app_embedded.sh`). The window class is `tests/qt_widgets_test_window.h`, also used by
+the registered server below; the window title is `QtWebDriver Qt <5|6> Test Application`.
 
 ```bash
 export PATH=/opt/Qt/6.12.0/gcc_64/bin:$PATH      # qmake6 is used to find Qt

@@ -55,7 +55,7 @@ See the [Readme](Readme.md#cmake) for the available options.
 
 ## Qt 6 Test Application
 
-A test application is provided in `tests/qt6_widgets_test_app.cpp` to verify Qt 6 functionality.
+A test application is provided in `tests/qt_widgets_test_app.cpp` to verify Qt 6 functionality.
 
 ### Building the Test Application
 
@@ -148,7 +148,7 @@ QtWebKit is not available in Qt 6. Set `WD_CONFIG_WEBKIT: '0'` in your configura
 
 ### Embedding Considerations
 
-The Qt 6 test application (`qt6_widgets_test_app.cpp`) demonstrates the embedded approach following the wiki instructions.
+The Qt 6 test application (`qt_widgets_test_app.cpp`) demonstrates the embedded approach following the wiki instructions.
 
 **Build requirements for embedding:**
 - QtWebDriver must be built first with Qt 6 support

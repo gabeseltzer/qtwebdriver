@@ -38,7 +38,7 @@ All files use runtime version checks:
 ```
 
 ### 3. Qt 6 Test Application ✅
-- **Created `tests/qt6_widgets_test_app.cpp`**: Qt 6 Widgets test application
+- **Created `tests/qt_widgets_test_app.cpp`**: Qt 6 Widgets test application
   - Interactive UI with buttons, counter, text input
   - All widgets have object names for WebDriver automation
   - Embeds QtWebDriver (`build_qt6_app_embedded.sh`)
@@ -78,7 +78,7 @@ QtWebDriver can be embedded into Qt 6 applications. Do not put `inc/base` on the
 ### New Files
 - `qt6_sample_config.gypi` - Qt 6 build configuration
 - `QT6_SUPPORT.md` - Qt 6 documentation
-- `tests/qt6_widgets_test_app.cpp` - Qt 6 test application
+- `tests/qt_widgets_test_app.cpp` - Qt 6 test application
 - `tests/build_qt6_app_embedded.sh` - Build script
 
 ### Modified Files

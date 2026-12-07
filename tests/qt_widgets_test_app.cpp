@@ -1,6 +1,6 @@
 /****************************************************************************
 **
-** Qt 5 Test Application with Embedded QtWebDriver
+** Qt 5/6 Widgets Test Application with Embedded QtWebDriver
 **
 ** This application embeds QtWebDriver server following the wiki approach:
 ** https://github.com/cisco-open-source/qtwebdriver/wiki/Use-QtWebDriver-to-run-your-application
@@ -20,8 +20,9 @@ int main(int argc, char *argv[]) {
     base::AtExitManager exit;
 
     QApplication app(argc, argv);
-    app.setApplicationName("QtWebDriverQt5TestApp");
+    app.setApplicationName("QtWebDriverQt" QT_STRINGIFY(QT_VERSION_MAJOR) "TestApp");
     app.setOrganizationName("QtWebDriver");
+
     app.setQuitOnLastWindowClosed(false);
 
     // Initialize QtWebDriver server (embedded mode)
