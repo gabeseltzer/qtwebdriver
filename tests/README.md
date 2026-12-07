@@ -86,6 +86,19 @@ source .venv/bin/activate
 python tests/test_qt_widgets.py
 ```
 
+#### `test_qt_widgets_created.py`
+Test script for the case where WebDriver creates the application window ("Option 2" of the wiki), with
+assertions: `driver.get("qtwidget://TestWindow")` creates the test window, then buttons, counter, text
+input and element lookups are tested. Needs the server built by `build_qt6_app_registered.sh`
+(`qt6_widgets_test_server`); `WD_URL` sets the server URL (default `http://localhost:9517`).
+
+**Run:**
+```bash
+tests/build_qt6_app_registered.sh                      # libraries in out/cmake/libs, Qt 6 via qmake6/QT_PATH
+out/qt6_widgets_test_server/qt6_widgets_test_server    # starts the server, no window
+python tests/test_qt_widgets_created.py
+```
+
 #### `test_qt_quick.py`
 Test script for the Qt Quick (QML) test application `qt_quick_test_app`, with assertions. Tests the window,
 buttons, counter, text input, element properties, element lookups (`By.ID` = `objectName`, `By.CLASS_NAME` /
@@ -142,24 +155,12 @@ cd tests
 python test_qt_widgets.py
 ```
 
-**Building (standalone mode - for separate process approach):**
+**Letting WebDriver create the window (`qt6_widgets_test_server.cpp`):** the window class is in
+`qt6_widgets_test_window.h`. The server only registers it; the client creates it with
+`driver.get("qtwidget://TestWindow")`, see `test_qt_widgets_created.py`.
 ```bash
 cd tests
-./build_qt6_app.sh
-```
-
-**Running (standalone mode):**
-```bash
-# Terminal 1: Start QtWebDriver server separately
-cd out/desktop/release/Default
-./WebDriver --port=9517
-
-# Terminal 2: Run Qt 6 test app
-cd tests/build
-./qt6_widgets_test_app
-
-# Terminal 3: Run test scripts
-python tests/test_qt_widgets.py
+./build_qt6_app_registered.sh     # creates out/qt6_widgets_test_server/qt6_widgets_test_server
 ```
 
 See [QT6_SUPPORT.md](../QT6_SUPPORT.md) for more details on Qt 6 support and embedding approaches.
@@ -209,12 +210,6 @@ cp qt6_sample_config.gypi wd_config.gypi
 # Then build embedded test app
 cd tests
 ./build_qt6_app_embedded.sh
-```
-
-**For Qt 6 standalone (separate process approach):**
-```bash
-cd tests
-./build_qt6_app.sh
 ```
 
 **For Qt 5 (`qt_widgets_test_app.cpp`):**

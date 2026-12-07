@@ -59,15 +59,7 @@ A test application is provided in `tests/qt6_widgets_test_app.cpp` to verify Qt 
 
 ### Building the Test Application
 
-Using CMake (recommended for Qt 6):
-```bash
-cd tests
-mkdir build
-cd build
-cmake ..
-make
-./qt6_widgets_test_app
-```
+`tests/build_qt6_app_embedded.sh`, see the integration section below.
 
 ### Test Application Features
 
@@ -137,25 +129,16 @@ Embed QtWebDriver directly into your Qt 6 application following the [QtWebDriver
 
 **Note:** Put only `<repo>/inc` and `<repo>/src/webdriver` on the include path, never `<repo>/inc/base` (its `time.h` shadows the system header). See `tests/QT6_INTEGRATION_FINDINGS.md` for the compiler flags and details.
 
-### Option 2: Separate Process (Alternative)
+### Option 2: WebDriver creates the application (Alternative)
 
-Run QtWebDriver as a separate process and connect to your Qt 6 application:
+Register the widget class of your application in a WebDriver build
+(`ViewCreator::RegisterViewClass<MyWidget>("MyWidget")`, see `src/Test/main.cc`) and let the server
+create it with `driver.get("qtwidget://MyWidget")`. The application code is not modified, but its
+lifecycle is controlled by WebDriver.
 
-1. Start QtWebDriver server:
-   ```bash
-   ./WebDriver --port=9517
-   ```
-
-2. Run your Qt 6 application in a separate process
-
-3. Connect via Selenium/WebDriver client
-
-This approach avoids potential header conflicts and is simpler for applications that don't need tight integration.
-
-### Option 3: Registration Approach
-
-Register your Qt 6 widget class with QtWebDriver and let WebDriver create the application instance.
-See the QtWebDriver wiki for details on this approach.
+Example: `tests/qt6_widgets_test_server.cpp` registers the test window `TestWindow`
+(`tests/qt6_widgets_test_window.h`), built with `tests/build_qt6_app_registered.sh` and tested with
+`tests/test_qt_widgets_created.py`. See `tests/QT6_INTEGRATION_FINDINGS.md`.
 
 ## Known Limitations
 
@@ -172,7 +155,7 @@ The Qt 6 test application (`qt6_widgets_test_app.cpp`) demonstrates the embedded
 - Use the provided `build_qt6_app_embedded.sh` script
 - Link against: `libWebDriver_core.a`, `libWebDriver_extension_qt_base.a`, `libchromium_base.a`
 
-If you encounter compilation issues, check the include path and compiler flags described in `tests/QT6_INTEGRATION_FINDINGS.md`, or fall back to the separate process approach (Option 2).
+If you encounter compilation issues, check the include path and compiler flags described in `tests/QT6_INTEGRATION_FINDINGS.md`, or use Option 2.
 
 ## Compatibility Notes
 

@@ -88,20 +88,19 @@ for lib in "${REQUIRED_LIBS[@]}"; do
 done
 echo ""
 
-# Generate moc file
+# Generate the moc file of the window class in a temporary directory, not next to the source: a
+# stale generated file there would be picked up by other builds as well.
 echo "Generating moc file..."
 cd "$SCRIPT_DIR"
+MOC_DIR="$(mktemp -d)"
+trap 'rm -rf "$MOC_DIR"' EXIT
 if [ -f "$QT_INSTALL_LIBEXECS/moc" ]; then
-    "$QT_INSTALL_LIBEXECS/moc" qt6_widgets_test_app.cpp -o qt6_widgets_test_app.moc
+    MOC="$QT_INSTALL_LIBEXECS/moc"
 else
-    moc qt6_widgets_test_app.cpp -o qt6_widgets_test_app.moc
+    MOC=moc
 fi
-
-if [ $? -ne 0 ]; then
-    echo "Error: moc generation failed"
-    exit 1
-fi
-echo "  ✓ Generated qt6_widgets_test_app.moc"
+"$MOC" qt6_widgets_test_window.h -o "$MOC_DIR/moc_qt6_widgets_test_window.cpp"
+echo "  ✓ Generated moc_qt6_widgets_test_window.cpp"
 echo ""
 
 # Compile with QtWebDriver support
@@ -122,6 +121,7 @@ g++ -std=gnu++17 -fPIC \
     -I"$REPO_ROOT/inc" \
     -I"$REPO_ROOT/src/webdriver" \
     qt6_widgets_test_app.cpp \
+    "$MOC_DIR/moc_qt6_widgets_test_window.cpp" \
     -o qt6_widgets_test_app_embedded \
     -L"$QT_INSTALL_LIBS" \
     -L"$WD_BUILD" \
